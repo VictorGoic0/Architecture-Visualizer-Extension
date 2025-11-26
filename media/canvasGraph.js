@@ -208,6 +208,8 @@ function renderCanvasGraph(graphData) {
 		canvas.addEventListener('mousemove', handleMouseMove);
 		// Task 7.3: Add mouseout event listener
 		canvas.addEventListener('mouseout', handleMouseOut);
+		// Add click event listener for opening files
+		canvas.addEventListener('click', handleCanvasClick);
 	}
 }
 
@@ -589,6 +591,37 @@ function hideTooltip() {
 	if (tooltip) {
 		tooltip.classList.remove('visible');
 	}
+}
+
+/**
+ * Handle canvas click - open file if node is clicked
+ * @param {MouseEvent} event - Click event
+ */
+function handleCanvasClick(event) {
+	// Get mouse coordinates relative to canvas
+	const rect = canvas.getBoundingClientRect();
+	const mouseX = event.clientX - rect.left;
+	const mouseY = event.clientY - rect.top;
+	
+	// Reuse hit testing to find node under cursor
+	const nodeUnderCursor = findNodeUnderCursor(mouseX, mouseY);
+	
+	// If a node was clicked, open the file
+	if (nodeUnderCursor) {
+		event.stopPropagation();
+		openFile(nodeUnderCursor.id);
+	}
+}
+
+/**
+ * Sends a message to the extension to open a file
+ * @param {string} filePath - The absolute path to the file
+ */
+function openFile(filePath) {
+	vscode.postMessage({
+		type: 'open-file',
+		filePath: filePath
+	});
 }
 
 /**
