@@ -82,3 +82,75 @@ body {
 	color: #ccc;
 }
 
+/* Loading spinner */
+.loading {
+	position: absolute;
+	top: 50%;
+	left: 50%;
+	transform: translate(-50%, -50%);
+	text-align: center;
+	z-index: 100;
+}
+
+.spinner {
+	border: 3px solid rgba(255, 255, 255, 0.1);
+	border-top: 3px solid #3178c6;
+	border-radius: 50%;
+	width: 40px;
+	height: 40px;
+	animation: spin 1s linear infinite;
+	margin: 0 auto 16px;
+}
+
+@keyframes spin {
+	0% { transform: rotate(0deg); }
+	100% { transform: rotate(360deg); }
+}
+
+.loading-text {
+	color: #ccc;
+	font-size: 14px;
+}
+
+.hidden {
+	display: none;
+}
+
+/* Message */
+.message {
+	position: absolute;
+	top: 50%;
+	left: 50%;
+	transform: translate(-50%, -50%);
+	background-color: rgba(0, 0, 0, 0.8);
+	color: #fff;
+	padding: 16px 24px;
+	border-radius: 4px;
+	font-size: 14px;
+	text-align: center;
+	z-index: 100;
+	max-width: 400px;
+}
+
+/* Refresh button */
+.refresh-btn {
+	position: absolute;
+	top: 16px;
+	right: 16px;
+	background-color: rgba(0, 0, 0, 0.6);
+	border: 1px solid #666;
+	color: #ccc;
+	padding: 8px 12px;
+	border-radius: 4px;
+	cursor: pointer;
+	font-size: 12px;
+	z-index: 1000;
+	transition: background-color 0.2s, border-color 0.2s;
+}
+
+.refresh-btn:hover {
+	background-color: rgba(0, 0, 0, 0.8);
+	border-color: #999;
+	color: #fff;
+}
+

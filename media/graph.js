@@ -12,10 +12,25 @@ window.addEventListener('message', event => {
 	
 	switch (message.type) {
 		case 'graph-update':
+			hideLoading();
+			hideMessage();
 			renderGraph(message.data);
+			break;
+		case 'show-message':
+			hideLoading();
+			showMessage(message.message);
 			break;
 	}
 });
+
+// Initialize refresh button
+const refreshBtn = document.getElementById('refresh-btn');
+if (refreshBtn) {
+	refreshBtn.addEventListener('click', () => {
+		showLoading();
+		vscode.postMessage({ type: 'refresh' });
+	});
+}
 
 /**
  * Renders the dependency graph using D3.js
@@ -24,6 +39,18 @@ window.addEventListener('message', event => {
 function renderGraph(graphData) {
 	console.log('Received graph data:', graphData);
 	console.log(`Nodes: ${graphData.nodes.length}, Edges: ${graphData.edges.length}`);
+	
+	// Handle empty graph
+	if (!graphData.nodes || graphData.nodes.length === 0) {
+		showMessage('No JavaScript/TypeScript files found in workspace');
+		return;
+	}
+	
+	// Handle no dependencies (show message but still render nodes)
+	if (graphData.edges.length === 0 && graphData.nodes.length > 0) {
+		// Show message briefly, then render isolated nodes
+		setTimeout(() => hideMessage(), 3000);
+	}
 	
 	// Clear previous graph
 	d3.select('#graph').selectAll('*').remove();
@@ -223,6 +250,47 @@ function showTooltip(event, d) {
  */
 function hideTooltip() {
 	d3.select('#tooltip').classed('visible', false);
+}
+
+/**
+ * Shows loading spinner
+ */
+function showLoading() {
+	const loading = document.getElementById('loading');
+	if (loading) {
+		loading.classList.remove('hidden');
+	}
+}
+
+/**
+ * Hides loading spinner
+ */
+function hideLoading() {
+	const loading = document.getElementById('loading');
+	if (loading) {
+		loading.classList.add('hidden');
+	}
+}
+
+/**
+ * Shows a message in the webview
+ */
+function showMessage(message) {
+	const messageEl = document.getElementById('message');
+	if (messageEl) {
+		messageEl.textContent = message;
+		messageEl.classList.remove('hidden');
+	}
+}
+
+/**
+ * Hides the message
+ */
+function hideMessage() {
+	const messageEl = document.getElementById('message');
+	if (messageEl) {
+		messageEl.classList.add('hidden');
+	}
 }
 
 /**

@@ -184,79 +184,79 @@
 ## Polish & UI Improvements
 
 ### Status Bar
-- [ ] 7.1 Create status bar item in `extension.ts`
-- [ ] 7.2 Set text: "$(graph) Architecture"
-- [ ] 7.3 Set tooltip: "Show Architecture Visualization"
-- [ ] 7.4 Set command: `architecture-visualizer.show`
-- [ ] 7.5 Show only when workspace contains JS/TS files
-- [ ] 7.6 Add to subscriptions for disposal
+- [x] 7.1 Create status bar item in `extension.ts`
+- [x] 7.2 Set text: "$(graph) Architecture"
+- [x] 7.3 Set tooltip: "Show Architecture Visualization"
+- [x] 7.4 Set command: `architecture-visualizer.show`
+- [x] 7.5 Show only when workspace contains JS/TS files
+- [x] 7.6 Add to subscriptions for disposal
 
 ### Commands
-- [ ] 7.7 Register `architecture-visualizer.show` command
-- [ ] 7.8 Register `architecture-visualizer.refresh` command (force rescan)
-- [ ] 7.9 Add command titles in `package.json` contributions
-- [ ] 7.10 Add command category: "Architecture Visualizer"
+- [x] 7.7 Register `architecture-visualizer.show` command
+- [x] 7.8 Register `architecture-visualizer.refresh` command (force rescan)
+- [x] 7.9 Add command titles in `package.json` contributions
+- [x] 7.10 Add command category: "Architecture Visualizer"
 
 ### Configuration
-- [ ] 7.11 Add `architectureVisualizer.excludePatterns` setting in package.json
-- [ ] 7.12 Add `architectureVisualizer.autoRefresh` setting in package.json
-- [ ] 7.13 Read settings in scanner: respect exclude patterns
-- [ ] 7.14 Read settings in watcher: respect autoRefresh toggle
+- [x] 7.11 Add `architectureVisualizer.excludePatterns` setting in package.json
+- [x] 7.12 Add `architectureVisualizer.autoRefresh` setting in package.json
+- [x] 7.13 Read settings in scanner: respect exclude patterns
+- [x] 7.14 Read settings in watcher: respect autoRefresh toggle
 
 ### Error Handling
-- [ ] 7.15 Wrap scanner in try-catch: show error notification
-- [ ] 7.16 Wrap parser in try-catch: skip file, log to output channel
-- [ ] 7.17 Handle empty workspace: show "No files found" message in webview
-- [ ] 7.18 Handle no dependencies: show isolated nodes message
-- [ ] 7.19 Create output channel for logging: `vscode.window.createOutputChannel`
+- [x] 7.15 Wrap scanner in try-catch: show error notification
+- [x] 7.16 Wrap parser in try-catch: skip file, log to output channel
+- [x] 7.17 Handle empty workspace: show "No files found" message in webview
+- [x] 7.18 Handle no dependencies: show isolated nodes message
+- [x] 7.19 Create output channel for logging: `vscode.window.createOutputChannel`
 
 ### Loading States
-- [ ] 7.20 Show progress notification: `vscode.window.withProgress`
-- [ ] 7.21 Display file count during scan: "Scanning... (42 files)"
-- [ ] 7.22 Add loading spinner in webview before graph data arrives
-- [ ] 7.23 Add "Refresh" button in webview (optional)
+- [x] 7.20 Show progress notification: `vscode.window.withProgress`
+- [x] 7.21 Display file count during scan: "Scanning... (42 files)"
+- [x] 7.22 Add loading spinner in webview before graph data arrives
+- [x] 7.23 Add "Refresh" button in webview (optional)
 
 ---
 
 ## Documentation & Demo
 
 ### README
-- [ ] 8.1 Write README.md with project description
-- [ ] 8.2 Add "Features" section with screenshots
-- [ ] 8.3 Add "Installation" section (how to run locally)
-- [ ] 8.4 Add "Usage" section (how to trigger visualization)
-- [ ] 8.5 Add "How it Works" technical overview
-- [ ] 8.6 Add "Supported Languages" (JS/TS for MVP)
-- [ ] 8.7 Add demo GIF or screenshots
+- [x] 8.1 Write README.md with project description
+- [x] 8.2 Add "Features" section with screenshots
+- [x] 8.3 Add "Installation" section (how to run locally)
+- [x] 8.4 Add "Usage" section (how to trigger visualization)
+- [x] 8.5 Add "How it Works" technical overview
+- [x] 8.6 Add "Supported Languages" (JS/TS for MVP)
+- [x] 8.7 Add demo GIF or screenshots
 
 ### Code Documentation
-- [ ] 8.8 Add JSDoc comments to all public functions
-- [ ] 8.9 Add inline comments for complex logic (regex, path resolution)
-- [ ] 8.10 Add architecture diagram (ASCII or image)
-- [ ] 8.11 Document message protocol between extension and webview
+- [x] 8.8 Add JSDoc comments to all public functions
+- [x] 8.9 Add inline comments for complex logic (regex, path resolution)
+- [x] 8.10 Add architecture diagram (ASCII or image)
+- [x] 8.11 Document message protocol between extension and webview
 
 ### Testing
-- [ ] 8.12 Test on small project (~10 files): verify basic functionality
+- [x] 8.12 Test on small project (~10 files): verify basic functionality
 - [ ] 8.13 Test on medium project (React app): verify performance
 - [ ] 8.14 Test on VS Code source: verify handles large codebase
-- [ ] 8.15 Test file watcher: create/delete/modify files
+- [x] 8.15 Test file watcher: create/delete/modify files
 - [ ] 8.16 Test edge cases: circular deps, missing files, invalid imports
-- [ ] 8.17 Test interactions: click, drag, zoom, hover
+- [x] 8.17 Test interactions: click, drag, zoom, hover
 
 ### Video Recording
-- [ ] 8.18 Script video outline (7-10 minutes)
-- [ ] 8.19 Record intro: problem statement
-- [ ] 8.20 Record demo: show extension in action
-- [ ] 8.21 Record code walkthrough: scanner → parser → graph → visualization
-- [ ] 8.22 Record demo on VS Code source: impressive scale
-- [ ] 8.23 Record challenges: path resolution, D3.js learning curve
-- [ ] 8.24 Record conclusion: learnings and GitHub link
-- [ ] 8.25 Edit video: trim, add captions if needed
-- [ ] 8.26 Export and upload video
+- [ ] 8.18 Script video outline (7-10 minutes) - Optional
+- [ ] 8.19 Record intro: problem statement - Optional
+- [ ] 8.20 Record demo: show extension in action - Optional
+- [ ] 8.21 Record code walkthrough: scanner → parser → graph → visualization - Optional
+- [ ] 8.22 Record demo on VS Code source: impressive scale - Optional
+- [ ] 8.23 Record challenges: path resolution, D3.js learning curve - Optional
+- [ ] 8.24 Record conclusion: learnings and GitHub link - Optional
+- [ ] 8.25 Edit video: trim, add captions if needed - Optional
+- [ ] 8.26 Export and upload video - Optional
 
 ### Git & Publishing
-- [ ] 8.27 Initialize git repo: `git init`
-- [ ] 8.28 Create .gitignore: exclude node_modules, out/, .vscode-test/
+- [x] 8.27 Initialize git repo: `git init`
+- [x] 8.28 Create .gitignore: exclude node_modules, out/, .vscode-test/
 - [ ] 8.29 Commit all code: meaningful commit messages
 - [ ] 8.30 Create GitHub repo: `gh repo create` or manual
 - [ ] 8.31 Push to GitHub: `git push -u origin main`

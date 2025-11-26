@@ -75,20 +75,32 @@ export async function updateGraph() {
 			return;
 		}
 
-		// Rescan workspace
-		const files = await scanWorkspace();
-		
-		// Rebuild graph
-		const graph = await buildGraph(files);
-		
-		// Update webview
-		if (ArchitecturePanel.currentPanel) {
-			ArchitecturePanel.currentPanel.updateGraph(graph);
-		}
+		// Show progress notification
+		await vscode.window.withProgress({
+			location: vscode.ProgressLocation.Notification,
+			title: "Architecture Visualizer",
+			cancellable: false
+		}, async (progress) => {
+			progress.report({ increment: 0, message: "File Modified: Refreshing..." });
+			
+			// Rescan workspace
+			const files = await scanWorkspace();
+			progress.report({ increment: 50, message: `Found ${files.length} files, building graph...` });
+			
+			// Rebuild graph
+			const graph = await buildGraph(files);
+			progress.report({ increment: 100, message: "Complete!" });
+			
+			// Update webview
+			if (ArchitecturePanel.currentPanel) {
+				ArchitecturePanel.currentPanel.updateGraph(graph);
+			}
 
-		console.log(`Graph updated: ${graph.nodes.length} nodes, ${graph.edges.length} edges`);
+			console.log(`Graph updated: ${graph.nodes.length} nodes, ${graph.edges.length} edges`);
+		});
 	} catch (error) {
 		console.error('Error updating graph:', error);
+		vscode.window.showErrorMessage(`Error updating graph: ${error}`);
 	}
 }
 

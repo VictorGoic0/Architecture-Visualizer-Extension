@@ -32,6 +32,9 @@ export class ArchitecturePanel {
 					case 'open-file':
 						this._handleOpenFile(message.filePath);
 						return;
+					case 'refresh':
+						vscode.commands.executeCommand('architecture-visualizer.refresh');
+						return;
 				}
 			},
 			null,
@@ -83,6 +86,18 @@ export class ArchitecturePanel {
 	}
 
 	/**
+	 * Shows a message in the webview
+	 */
+	public showMessage(message: string) {
+		if (this._panel) {
+			this._panel.webview.postMessage({
+				type: 'show-message',
+				message: message
+			});
+		}
+	}
+
+	/**
 	 * Handles file open requests from the webview
 	 */
 	private _handleOpenFile(filePath: string) {
@@ -112,8 +127,14 @@ export class ArchitecturePanel {
 	<script src="https://d3js.org/d3.v7.min.js"></script>
 </head>
 <body>
+	<div id="loading" class="loading">
+		<div class="spinner"></div>
+		<div class="loading-text">Loading graph...</div>
+	</div>
+	<div id="message" class="message hidden"></div>
 	<div id="graph"></div>
 	<div id="tooltip" class="tooltip"></div>
+	<button id="refresh-btn" class="refresh-btn" title="Refresh graph">⟳ Refresh</button>
 	<script src="${scriptPath}"></script>
 </body>
 </html>`;

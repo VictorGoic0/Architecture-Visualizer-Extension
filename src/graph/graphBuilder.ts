@@ -40,9 +40,13 @@ export interface DependencyGraph {
 /**
  * Builds a dependency graph from scanned files
  * @param files Array of FileNode objects from workspace scanner
+ * @param outputChannel Optional output channel for logging errors
  * @returns Promise resolving to a DependencyGraph
  */
-export async function buildGraph(files: FileNode[]): Promise<DependencyGraph> {
+export async function buildGraph(
+	files: FileNode[],
+	outputChannel?: vscode.OutputChannel
+): Promise<DependencyGraph> {
 	// Create nodes for each file with initial degrees = 0
 	const nodes: GraphNode[] = files.map(file => ({
 		id: file.path,
@@ -95,7 +99,9 @@ export async function buildGraph(files: FileNode[]): Promise<DependencyGraph> {
 			}
 		} catch (error) {
 			// Skip files that can't be read (permissions, etc.)
-			console.warn(`Failed to read file ${file.path}: ${error}`);
+			const errorMessage = `Failed to read file ${file.path}: ${error}`;
+			console.warn(errorMessage);
+			outputChannel?.appendLine(`Warning: ${errorMessage}`);
 		}
 	}
 
