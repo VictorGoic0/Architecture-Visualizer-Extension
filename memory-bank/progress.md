@@ -98,8 +98,13 @@ None - core functionality working as expected
 - [x] **Canvas Mode for Large Repos** - Automatic Canvas rendering for repos >=1000 nodes
   - Full feature parity with SVG mode (tooltips, click, sizing toggle)
   - Performance optimizations for 25k+ nodes
-- [ ] Export functionality (PNG/SVG)
-- [ ] Advanced search features (folder-based, node-based highlighting)
+- [x] **Advanced Search Features** - Node-based search with pan-to-node
+  - Exact match prioritization
+  - Connected node highlighting
+  - Edge hiding for non-connected edges
+- [x] **Compass Feature** - Visual orientation indicator
+- [x] **Nodes Traveled Tracking** - History of clicked nodes with slideout panel
+- [ ] Export functionality (PNG/SVG) - Optional stretch goal
 
 ## Next Milestone
 **Project Status**: MVP COMPLETE - All milestones achieved!

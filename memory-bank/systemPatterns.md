@@ -97,6 +97,17 @@ File Watcher ← → WebView Panel ← → D3.js Visualization
     - Tooltips: 300ms delay, viewport-aware positioning
     - Click to open: Reuses hit testing for file opening
     - Node sizing toggle: Same as SVG mode (inDegree/outDegree)
+    - **Node Search**: Search by filename/path with exact match prioritization
+      - Highlights matching nodes (blue) and connected nodes (orange)
+      - Hides edges not connected to search matches
+      - Pan-to-node centers matching node without changing zoom
+    - **Compass**: Visual orientation indicator pointing to graph center
+      - Updates on zoom/pan stop (debounced 150ms)
+      - Hides when within 50px of center
+    - **Nodes Traveled**: Tracks clicked nodes in unique stack
+      - Counter display and slideout panel
+      - Click node in list to pan to it
+      - Time ago display ("just now", "2 mins ago", etc.)
 
 ## Data Structures
 

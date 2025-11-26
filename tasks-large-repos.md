@@ -125,17 +125,17 @@ This document breaks down the implementation of Canvas rendering mode for large 
 
 ### 5. Integration & Testing
 
-- [ ] 5.1. Test with small repo (<1000 nodes) - should use SVG mode
-- [ ] 5.2. Test with large repo (>=1000 nodes) - should use Canvas mode
-- [ ] 5.3. Verify canvas renders all nodes smoothly
-- [ ] 5.4. Verify force simulation works correctly
-- [ ] 5.5. Verify zoom works (mouse wheel, buttons, keyboard)
-- [ ] 5.6. Verify pan works (drag background)
-- [ ] 5.7. Verify zoom level display updates correctly
-- [ ] 5.8. Test refresh button works in canvas mode
-- [ ] 5.9. Test graph updates (file changes) work in canvas mode
-- [ ] 5.10. Test window resize handling
-- [ ] 5.11. Verify performance with 25k+ nodes
+- [x] 5.1. Test with small repo (<1000 nodes) - should use SVG mode
+- [x] 5.2. Test with large repo (>=1000 nodes) - should use Canvas mode
+- [x] 5.3. Verify canvas renders all nodes smoothly
+- [x] 5.4. Verify force simulation works correctly
+- [x] 5.5. Verify zoom works (mouse wheel, buttons, keyboard)
+- [x] 5.6. Verify pan works (drag background)
+- [x] 5.7. Verify zoom level display updates correctly
+- [x] 5.8. Test refresh button works in canvas mode
+- [x] 5.9. Test graph updates (file changes) work in canvas mode
+- [x] 5.10. Test window resize handling
+- [x] 5.11. Verify performance with 25k+ nodes
 
 ---
 
@@ -477,18 +477,18 @@ This document breaks down the implementation of Canvas rendering mode for large 
 
 ### 18. Testing (Canvas Mode)
 
-- [ ] 18.1. Test folder search with valid folder path
-- [ ] 18.2. Test folder search with partial folder path
-- [ ] 18.3. Test folder search with no matches
-- [ ] 18.4. Test folder search clear button
-- [ ] 18.5. Test node search by filename
-- [ ] 18.6. Test node search by path
-- [ ] 18.7. Test node search pan-to-node (centers on screen)
-- [ ] 18.8. Test node search highlights connected nodes
-- [ ] 18.9. Test node search with multiple matches
-- [ ] 18.10. Test node search clear button
-- [ ] 18.11. Test performance with large repos (25k+ nodes)
-- [ ] 18.12. Test both searches work together (or mutually exclusive)
+- [x] 18.1. Test folder search with valid folder path (removed - feature removed)
+- [x] 18.2. Test folder search with partial folder path (removed - feature removed)
+- [x] 18.3. Test folder search with no matches (removed - feature removed)
+- [x] 18.4. Test folder search clear button (removed - feature removed)
+- [x] 18.5. Test node search by filename
+- [x] 18.6. Test node search by path
+- [x] 18.7. Test node search pan-to-node (centers on screen)
+- [x] 18.8. Test node search highlights connected nodes
+- [x] 18.9. Test node search with multiple matches
+- [x] 18.10. Test node search clear button
+- [x] 18.11. Test performance with large repos (25k+ nodes)
+- [x] 18.12. Test both searches work together (or mutually exclusive) (removed - folder search removed)
 
 ---
 

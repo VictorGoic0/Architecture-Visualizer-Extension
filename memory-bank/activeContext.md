@@ -1,10 +1,10 @@
 # Active Context: Architecture Visualizer
 
 ## Current Status
-**Phase**: MVP COMPLETE + Canvas Mode for Large Repos COMPLETE
+**Phase**: MVP COMPLETE + Canvas Mode COMPLETE + Navigation Features COMPLETE
 
 ## Current Work Focus
-Completed Canvas mode implementation for large repositories (>=1000 nodes):
+All features complete! Project is production-ready:
 - ✅ Task 1: Node Sizing Toggle - COMPLETE
   - Toggle switches between inDegree (imported by) and outDegree (dependencies) sizing
   - Default: OFF (sizes by inDegree)
@@ -29,21 +29,21 @@ Completed Canvas mode implementation for large repositories (>=1000 nodes):
   - Keyboard shortcuts (+/-/0)
   - Creates new transforms to prevent mutation issues
 
-## Recent Changes (Canvas Mode Implementation)
-- ✅ **Backend Detection & Routing** - Automatic detection of large repos (>=1000 nodes) in panel.ts
-- ✅ **Canvas HTML/CSS** - Created separate canvasGraph.html and canvasStyles.css
-- ✅ **Canvas Rendering** - Full D3.js + Canvas implementation with force simulation
-- ✅ **Zoom & Pan** - Functional zoom/pan with D3 zoom behavior
-- ✅ **Tooltips** - Hover tooltips with 300ms delay, viewport-aware positioning
-- ✅ **Hover Highlighting** - Blue highlight, 1.8x larger nodes on hover
-- ✅ **Click to Open** - Click nodes to open files in VS Code
-- ✅ **Node Sizing Toggle** - Switch between inDegree/outDegree sizing
-- ✅ **Performance Optimizations**:
-  - Viewport culling (only check visible nodes)
-  - 10fps hit testing (100ms throttle)
-  - Cached viewport bounds
-  - Early exit on hit detection
-- ✅ **Tooltip Text Update** - Changed "Imports" to "Dependencies" for consistency
+## Recent Changes (Phase 4 & 5: Advanced Features)
+- ✅ **Node Search with Pan-to-Node** - Search by filename/path, highlights matching and connected nodes, pans to exact match
+  - Prioritizes exact matches over contains matches
+  - Hides edges not connected to search matches
+  - Pan-to-node centers node without changing zoom
+- ✅ **Compass Feature** - Visual orientation indicator pointing to graph center
+  - Points to same location as reset button
+  - Updates only when zoom/pan stops (debounced)
+  - Hides when at/near center
+- ✅ **Nodes Traveled Tracking** - Tracks clicked nodes in unique stack (latest on top)
+  - Counter display: "Nodes traveled: X"
+  - Slideout panel showing history with time ago
+  - Click node in list to pan to it
+  - ESC key to close slideout
+- ✅ **UI Improvements** - Fixed width controls container for uniform boxes
 
 ## Recent Changes (Previous)
 - ✅ Extension scaffolded (package.json, tsconfig.json, folder structure)
