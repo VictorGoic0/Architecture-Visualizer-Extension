@@ -1,0 +1,319 @@
+```markdown
+# Architecture Visualizer - Task Breakdown
+
+## Project Setup & Workspace Scanner
+
+### Setup
+- [ ] 1.1 Run `yo code` to scaffold extension (choose TypeScript)
+- [ ] 1.2 Name it "architecture-visualizer"
+- [ ] 1.3 Run `npm install`
+- [ ] 1.4 Open in VS Code with `code .`
+- [ ] 1.5 Test scaffold: Press F5, verify Extension Development Host launches
+- [ ] 1.6 Create folder structure: `src/scanner/`, `src/parser/`, `src/graph/`, `src/webview/`, `src/watcher/`, `src/utils/`
+
+### Workspace Scanner
+- [ ] 1.7 Create `src/scanner/workspaceScanner.ts`
+- [ ] 1.8 Define `FileNode` interface (path, relativePath, language)
+- [ ] 1.9 Implement `scanWorkspace()` function using `vscode.workspace.findFiles`
+- [ ] 1.10 Add glob pattern for JS/TS files: `**/*.{js,jsx,ts,tsx,mjs,cjs}`
+- [ ] 1.11 Add exclusion pattern for node_modules: `**/node_modules/**`
+- [ ] 1.12 Implement language detection by file extension
+- [ ] 1.13 Test scanner: Log file count when command runs
+
+---
+
+## Import Parser
+
+### Core Parser
+- [ ] 2.1 Create `src/parser/importParser.ts`
+- [ ] 2.2 Implement `parseImports(content: string, filePath: string): string[]`
+- [ ] 2.3 Add regex for ES6 imports: `/import\s+(?:[\w*{}\s,]+\s+from\s+)?['"]([^'"]+)['"]/g`
+- [ ] 2.4 Add regex for CommonJS requires: `/require\s*\(['"]([^'"]+)['"]\)/g`
+- [ ] 2.5 Combine both regex results into single array
+- [ ] 2.6 Filter out node_modules imports (anything not starting with `.` or `/`)
+
+### Path Resolver
+- [ ] 2.7 Create `src/parser/pathResolver.ts`
+- [ ] 2.8 Implement `resolveImportPath(importPath: string, currentFilePath: string): string | null`
+- [ ] 2.9 Handle relative paths (./file, ../file) with `path.resolve`
+- [ ] 2.10 Handle missing extensions: try `.js`, `.ts`, `.jsx`, `.tsx`
+- [ ] 2.11 Handle index files: if path is directory, try `index.js`, `index.ts`
+- [ ] 2.12 Return absolute path if file exists, null otherwise
+- [ ] 2.13 Test parser: Parse a sample TS file and log imports
+
+---
+
+## Hour 2-3: Graph Builder
+
+### Data Structures
+- [ ] 3.1 Create `src/graph/graphBuilder.ts`
+- [ ] 3.2 Define `GraphNode` interface (id, label, relativePath, language, inDegree, outDegree)
+- [ ] 3.3 Define `GraphEdge` interface (source, target)
+- [ ] 3.4 Define `DependencyGraph` interface (nodes, edges, metadata)
+
+### Build Algorithm
+- [ ] 3.5 Implement `buildGraph(files: FileNode[]): Promise<DependencyGraph>`
+- [ ] 3.6 Create node for each file with initial degrees = 0
+- [ ] 3.7 Create Map for fast node lookup by file path
+- [ ] 3.8 For each file: read content with `vscode.workspace.fs.readFile`
+- [ ] 3.9 For each file: parse imports using `parseImports`
+- [ ] 3.10 For each import: resolve path using `resolveImportPath`
+- [ ] 3.11 If resolved path exists in graph: create edge, increment degrees
+- [ ] 3.12 Add metadata: totalFiles, totalDependencies, timestamp
+- [ ] 3.13 Test graph builder: Log node/edge counts
+
+---
+
+## Hour 3-4: WebView Panel Setup
+
+### Panel Creation
+- [ ] 4.1 Create `src/webview/panel.ts`
+- [ ] 4.2 Create `ArchitecturePanel` class with static `createOrShow` method
+- [ ] 4.3 Implement `vscode.window.createWebviewPanel` with type 'architectureView'
+- [ ] 4.4 Set webview options: `enableScripts: true`, `localResourceRoots`
+- [ ] 4.5 Store panel instance to prevent duplicates (singleton pattern)
+- [ ] 4.6 Handle panel disposal and cleanup
+
+### HTML Content
+- [ ] 4.7 Create `media/graph.html` with basic structure
+- [ ] 4.8 Add D3.js v7 from CDN: `https://d3js.org/d3.v7.min.js`
+- [ ] 4.9 Add `<div id="graph"></div>` container
+- [ ] 4.10 Add `<script>` tag for graph.js
+- [ ] 4.11 Implement `getWebviewContent()` method to load HTML
+- [ ] 4.12 Convert local file URIs to webview URIs for scripts
+
+### Messaging
+- [ ] 4.13 Implement message posting from extension to webview
+- [ ] 4.14 Send graph data: `panel.webview.postMessage({ type: 'graph-update', data: graph })`
+- [ ] 4.15 Listen for messages from webview: `panel.webview.onDidReceiveMessage`
+- [ ] 4.16 Handle 'open-file' message: open document in editor
+- [ ] 4.17 Test panel: Verify it opens and receives data
+
+---
+
+## Hour 4-7: D3.js Visualization (Core Feature)
+
+### Basic Setup
+- [ ] 5.1 Create `media/graph.js`
+- [ ] 5.2 Add message listener: `window.addEventListener('message', ...)`
+- [ ] 5.3 Parse message data and call `renderGraph(data)`
+- [ ] 5.4 Create SVG element with `d3.select('#graph').append('svg')`
+- [ ] 5.5 Set SVG dimensions to window size
+
+### Force Simulation
+- [ ] 5.6 Initialize force simulation: `d3.forceSimulation(nodes)`
+- [ ] 5.7 Add link force: `d3.forceLink(edges).id(d => d.id).distance(100)`
+- [ ] 5.8 Add charge force: `d3.forceManyBody().strength(-300)`
+- [ ] 5.9 Add center force: `d3.forceCenter(width/2, height/2)`
+- [ ] 5.10 Add collision force: `d3.forceCollide(20)`
+
+### Render Edges
+- [ ] 5.11 Create line group: `svg.append('g').attr('class', 'links')`
+- [ ] 5.12 Bind edge data: `selectAll('line').data(edges)`
+- [ ] 5.13 Append lines with basic styling (stroke color, width)
+- [ ] 5.14 Add arrow markers for directed edges
+- [ ] 5.15 Update line positions on simulation tick
+
+### Render Nodes
+- [ ] 5.16 Create node group: `svg.append('g').attr('class', 'nodes')`
+- [ ] 5.17 Bind node data: `selectAll('circle').data(nodes)`
+- [ ] 5.18 Append circles with radius based on importance
+- [ ] 5.19 Color nodes by language: JS = #f7df1e, TS = #3178c6
+- [ ] 5.20 Scale node size by inDegree (more important = bigger)
+- [ ] 5.21 Update node positions on simulation tick
+
+### Labels
+- [ ] 5.22 Create label group: `svg.append('g').attr('class', 'labels')`
+- [ ] 5.23 Bind node data: `selectAll('text').data(nodes)`
+- [ ] 5.24 Append text elements with node labels
+- [ ] 5.25 Position labels next to nodes (offset +12px)
+- [ ] 5.26 Update label positions on simulation tick
+
+### Interactions - Drag
+- [ ] 5.27 Implement `dragstarted(event, d)`: fix node, restart simulation
+- [ ] 5.28 Implement `dragged(event, d)`: update node position
+- [ ] 5.29 Implement `dragended(event, d)`: unfix node if not pinned
+- [ ] 5.30 Apply drag behavior to nodes: `.call(d3.drag()...)`
+
+### Interactions - Zoom
+- [ ] 5.31 Create zoom behavior: `d3.zoom().scaleExtent([0.1, 4])`
+- [ ] 5.32 Apply zoom to SVG: transform entire graph group
+- [ ] 5.33 Handle zoom event: update transform on container group
+- [ ] 5.34 Add zoom controls (optional): buttons for zoom in/out/reset
+
+### Interactions - Click & Hover
+- [ ] 5.35 Add click handler to nodes: send 'open-file' message to extension
+- [ ] 5.36 Create tooltip div in HTML (position: absolute, hidden by default)
+- [ ] 5.37 Add mouseover handler: show tooltip with file info
+- [ ] 5.38 Add mouseout handler: hide tooltip
+- [ ] 5.39 Format tooltip content: filename, dependencies, imported by count
+
+### Styling
+- [ ] 5.40 Create `media/styles.css`
+- [ ] 5.41 Style SVG container: width 100%, height 100vh, background #1e1e1e
+- [ ] 5.42 Style links: stroke #666, opacity 0.6
+- [ ] 5.43 Style nodes: stroke #fff, stroke-width 2
+- [ ] 5.44 Style labels: font-size 12px, fill #ccc, pointer-events none
+- [ ] 5.45 Style tooltip: background rgba(0,0,0,0.8), padding, border-radius
+- [ ] 5.46 Add hover states: node brightness increase
+
+---
+
+## Hour 7-8: File Watcher & Auto-Refresh
+
+### File Watcher Setup
+- [ ] 6.1 Create `src/watcher/fileWatcher.ts`
+- [ ] 6.2 Create watcher: `vscode.workspace.createFileSystemWatcher('**/*.{js,jsx,ts,tsx}')`
+- [ ] 6.3 Create debounce utility in `src/utils/debounce.ts`
+- [ ] 6.4 Implement debounce function with 500ms delay
+
+### Event Handlers
+- [ ] 6.5 Add `onDidChange` handler: trigger debounced update
+- [ ] 6.6 Add `onDidCreate` handler: trigger debounced update
+- [ ] 6.7 Add `onDidDelete` handler: trigger debounced update
+- [ ] 6.8 Implement update function: rescan → rebuild graph → update webview
+
+### Integration
+- [ ] 6.9 Initialize watcher in extension activation
+- [ ] 6.10 Store watcher reference for disposal
+- [ ] 6.11 Dispose watcher on deactivation
+- [ ] 6.12 Test: Edit file, verify graph updates automatically
+
+---
+
+## Hour 8-9: Polish & UI Improvements
+
+### Status Bar
+- [ ] 7.1 Create status bar item in `extension.ts`
+- [ ] 7.2 Set text: "$(graph) Architecture"
+- [ ] 7.3 Set tooltip: "Show Architecture Visualization"
+- [ ] 7.4 Set command: `architecture-visualizer.show`
+- [ ] 7.5 Show only when workspace contains JS/TS files
+- [ ] 7.6 Add to subscriptions for disposal
+
+### Commands
+- [ ] 7.7 Register `architecture-visualizer.show` command
+- [ ] 7.8 Register `architecture-visualizer.refresh` command (force rescan)
+- [ ] 7.9 Add command titles in `package.json` contributions
+- [ ] 7.10 Add command category: "Architecture Visualizer"
+
+### Configuration
+- [ ] 7.11 Add `architectureVisualizer.excludePatterns` setting in package.json
+- [ ] 7.12 Add `architectureVisualizer.autoRefresh` setting in package.json
+- [ ] 7.13 Read settings in scanner: respect exclude patterns
+- [ ] 7.14 Read settings in watcher: respect autoRefresh toggle
+
+### Error Handling
+- [ ] 7.15 Wrap scanner in try-catch: show error notification
+- [ ] 7.16 Wrap parser in try-catch: skip file, log to output channel
+- [ ] 7.17 Handle empty workspace: show "No files found" message in webview
+- [ ] 7.18 Handle no dependencies: show isolated nodes message
+- [ ] 7.19 Create output channel for logging: `vscode.window.createOutputChannel`
+
+### Loading States
+- [ ] 7.20 Show progress notification: `vscode.window.withProgress`
+- [ ] 7.21 Display file count during scan: "Scanning... (42 files)"
+- [ ] 7.22 Add loading spinner in webview before graph data arrives
+- [ ] 7.23 Add "Refresh" button in webview (optional)
+
+---
+
+## Hour 9-10: Documentation & Demo
+
+### README
+- [ ] 8.1 Write README.md with project description
+- [ ] 8.2 Add "Features" section with screenshots
+- [ ] 8.3 Add "Installation" section (how to run locally)
+- [ ] 8.4 Add "Usage" section (how to trigger visualization)
+- [ ] 8.5 Add "How it Works" technical overview
+- [ ] 8.6 Add "Supported Languages" (JS/TS for MVP)
+- [ ] 8.7 Add demo GIF or screenshots
+
+### Code Documentation
+- [ ] 8.8 Add JSDoc comments to all public functions
+- [ ] 8.9 Add inline comments for complex logic (regex, path resolution)
+- [ ] 8.10 Add architecture diagram (ASCII or image)
+- [ ] 8.11 Document message protocol between extension and webview
+
+### Testing
+- [ ] 8.12 Test on small project (~10 files): verify basic functionality
+- [ ] 8.13 Test on medium project (React app): verify performance
+- [ ] 8.14 Test on VS Code source: verify handles large codebase
+- [ ] 8.15 Test file watcher: create/delete/modify files
+- [ ] 8.16 Test edge cases: circular deps, missing files, invalid imports
+- [ ] 8.17 Test interactions: click, drag, zoom, hover
+
+### Video Recording
+- [ ] 8.18 Script video outline (7-10 minutes)
+- [ ] 8.19 Record intro: problem statement
+- [ ] 8.20 Record demo: show extension in action
+- [ ] 8.21 Record code walkthrough: scanner → parser → graph → visualization
+- [ ] 8.22 Record demo on VS Code source: impressive scale
+- [ ] 8.23 Record challenges: path resolution, D3.js learning curve
+- [ ] 8.24 Record conclusion: learnings and GitHub link
+- [ ] 8.25 Edit video: trim, add captions if needed
+- [ ] 8.26 Export and upload video
+
+### Git & Publishing
+- [ ] 8.27 Initialize git repo: `git init`
+- [ ] 8.28 Create .gitignore: exclude node_modules, out/, .vscode-test/
+- [ ] 8.29 Commit all code: meaningful commit messages
+- [ ] 8.30 Create GitHub repo: `gh repo create` or manual
+- [ ] 8.31 Push to GitHub: `git push -u origin main`
+- [ ] 8.32 Add GitHub repo link to README
+
+---
+
+## Stretch Goals (If Time Permits)
+
+### Python Support
+- [ ] 9.1 Add Python file patterns: `**/*.py`
+- [ ] 9.2 Create Python import parser in `parser/importParser.ts`
+- [ ] 9.3 Handle `import module` and `from module import x`
+- [ ] 9.4 Test on Python project
+
+### Visual Enhancements
+- [ ] 9.5 Add filter UI: filter by file path or language
+- [ ] 9.6 Highlight circular dependencies in red
+- [ ] 9.7 Add legend for node colors
+- [ ] 9.8 Add minimap for large graphs
+
+### Export
+- [ ] 9.9 Add "Export as PNG" button
+- [ ] 9.10 Add "Export as SVG" button
+- [ ] 9.11 Implement export using canvas or SVG serialization
+
+---
+
+## Checklist Summary
+
+**Setup & Core (Hours 0-4)**: 47 tasks
+**Visualization (Hours 4-7)**: 46 tasks  
+**Polish (Hours 7-9)**: 32 tasks
+**Documentation (Hours 9-10)**: 19 tasks
+
+**Total MVP Tasks**: 144
+**Stretch Goals**: 11
+
+---
+
+## Quick Reference: File Checklist
+
+- [ ] `src/extension.ts` - Entry point
+- [ ] `src/scanner/workspaceScanner.ts` - Find files
+- [ ] `src/parser/importParser.ts` - Parse imports
+- [ ] `src/parser/pathResolver.ts` - Resolve paths
+- [ ] `src/graph/graphBuilder.ts` - Build graph
+- [ ] `src/webview/panel.ts` - Manage webview
+- [ ] `src/watcher/fileWatcher.ts` - Watch changes
+- [ ] `src/utils/debounce.ts` - Utility
+- [ ] `media/graph.html` - Webview HTML
+- [ ] `media/graph.js` - D3.js code
+- [ ] `media/styles.css` - Styles
+- [ ] `package.json` - Manifest
+- [ ] `README.md` - Documentation
+```
+
+Save this as `TASKS.md` in your project root and check off items as you go! 
+
+Want me to generate any specific file to get you started?
