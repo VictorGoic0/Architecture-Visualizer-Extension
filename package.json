@@ -1,0 +1,59 @@
+{
+  "name": "architecture-visualizer",
+  "displayName": "Architecture Visualizer",
+  "description": "Visualize file-level dependencies in JavaScript/TypeScript codebases",
+  "version": "0.0.1",
+  "engines": {
+    "vscode": "^1.74.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "activationEvents": [
+    "onCommand:architecture-visualizer.show",
+    "onCommand:architecture-visualizer.refresh"
+  ],
+  "main": "./out/extension.js",
+  "contributes": {
+    "commands": [
+      {
+        "command": "architecture-visualizer.show",
+        "title": "Show Architecture Visualization"
+      },
+      {
+        "command": "architecture-visualizer.refresh",
+        "title": "Refresh Architecture Visualization"
+      }
+    ],
+    "configuration": {
+      "title": "Architecture Visualizer",
+      "properties": {
+        "architectureVisualizer.excludePatterns": {
+          "type": "array",
+          "default": [
+            "**/node_modules/**",
+            "**/dist/**",
+            "**/build/**"
+          ],
+          "description": "Glob patterns to exclude from scanning"
+        },
+        "architectureVisualizer.autoRefresh": {
+          "type": "boolean",
+          "default": true,
+          "description": "Automatically refresh graph when files change"
+        }
+      }
+    }
+  },
+  "scripts": {
+    "vscode:prepublish": "npm run compile",
+    "compile": "tsc -p ./",
+    "watch": "tsc -watch -p ./"
+  },
+  "devDependencies": {
+    "@types/node": "^20.0.0",
+    "@types/vscode": "^1.74.0",
+    "typescript": "^5.0.0"
+  }
+}
+

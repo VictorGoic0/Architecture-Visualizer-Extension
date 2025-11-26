@@ -4,41 +4,41 @@
 ## Project Setup & Workspace Scanner
 
 ### Setup
-- [ ] 1.1 Run `yo code` to scaffold extension (choose TypeScript)
-- [ ] 1.2 Name it "architecture-visualizer"
-- [ ] 1.3 Run `npm install`
+- [x] 1.1 Run `yo code` to scaffold extension (choose TypeScript)
+- [x] 1.2 Name it "architecture-visualizer"
+- [x] 1.3 Run `npm install`
 - [ ] 1.4 Open in VS Code with `code .`
 - [ ] 1.5 Test scaffold: Press F5, verify Extension Development Host launches
-- [ ] 1.6 Create folder structure: `src/scanner/`, `src/parser/`, `src/graph/`, `src/webview/`, `src/watcher/`, `src/utils/`
+- [x] 1.6 Create folder structure: `src/scanner/`, `src/parser/`, `src/graph/`, `src/webview/`, `src/watcher/`, `src/utils/`
 
 ### Workspace Scanner
-- [ ] 1.7 Create `src/scanner/workspaceScanner.ts`
-- [ ] 1.8 Define `FileNode` interface (path, relativePath, language)
-- [ ] 1.9 Implement `scanWorkspace()` function using `vscode.workspace.findFiles`
-- [ ] 1.10 Add glob pattern for JS/TS files: `**/*.{js,jsx,ts,tsx,mjs,cjs}`
-- [ ] 1.11 Add exclusion pattern for node_modules: `**/node_modules/**`
-- [ ] 1.12 Implement language detection by file extension
-- [ ] 1.13 Test scanner: Log file count when command runs
+- [x] 1.7 Create `src/scanner/workspaceScanner.ts`
+- [x] 1.8 Define `FileNode` interface (path, relativePath, language)
+- [x] 1.9 Implement `scanWorkspace()` function using `vscode.workspace.findFiles`
+- [x] 1.10 Add glob pattern for JS/TS files: `**/*.{js,jsx,ts,tsx,mjs,cjs}`
+- [x] 1.11 Add exclusion pattern for node_modules: `**/node_modules/**`
+- [x] 1.12 Implement language detection by file extension
+- [x] 1.13 Test scanner: Log file count when command runs
 
 ---
 
 ## Import Parser
 
 ### Core Parser
-- [ ] 2.1 Create `src/parser/importParser.ts`
-- [ ] 2.2 Implement `parseImports(content: string, filePath: string): string[]`
-- [ ] 2.3 Add regex for ES6 imports: `/import\s+(?:[\w*{}\s,]+\s+from\s+)?['"]([^'"]+)['"]/g`
-- [ ] 2.4 Add regex for CommonJS requires: `/require\s*\(['"]([^'"]+)['"]\)/g`
-- [ ] 2.5 Combine both regex results into single array
-- [ ] 2.6 Filter out node_modules imports (anything not starting with `.` or `/`)
+- [x] 2.1 Create `src/parser/importParser.ts`
+- [x] 2.2 Implement `parseImports(content: string, filePath: string): string[]`
+- [x] 2.3 Add regex for ES6 imports: `/import\s+(?:[\w*{}\s,]+\s+from\s+)?['"]([^'"]+)['"]/g`
+- [x] 2.4 Add regex for CommonJS requires: `/require\s*\(['"]([^'"]+)['"]\)/g`
+- [x] 2.5 Combine both regex results into single array
+- [x] 2.6 Filter out node_modules imports (anything not starting with `.` or `/`)
 
 ### Path Resolver
-- [ ] 2.7 Create `src/parser/pathResolver.ts`
-- [ ] 2.8 Implement `resolveImportPath(importPath: string, currentFilePath: string): string | null`
-- [ ] 2.9 Handle relative paths (./file, ../file) with `path.resolve`
-- [ ] 2.10 Handle missing extensions: try `.js`, `.ts`, `.jsx`, `.tsx`
-- [ ] 2.11 Handle index files: if path is directory, try `index.js`, `index.ts`
-- [ ] 2.12 Return absolute path if file exists, null otherwise
+- [x] 2.7 Create `src/parser/pathResolver.ts`
+- [x] 2.8 Implement `resolveImportPath(importPath: string, currentFilePath: string): string | null`
+- [x] 2.9 Handle relative paths (./file, ../file) with `path.resolve`
+- [x] 2.10 Handle missing extensions: try `.js`, `.ts`, `.jsx`, `.tsx`
+- [x] 2.11 Handle index files: if path is directory, try `index.js`, `index.ts`
+- [x] 2.12 Return absolute path if file exists, null otherwise
 - [ ] 2.13 Test parser: Parse a sample TS file and log imports
 
 ---
@@ -299,10 +299,10 @@
 
 ## Quick Reference: File Checklist
 
-- [ ] `src/extension.ts` - Entry point
-- [ ] `src/scanner/workspaceScanner.ts` - Find files
-- [ ] `src/parser/importParser.ts` - Parse imports
-- [ ] `src/parser/pathResolver.ts` - Resolve paths
+- [x] `src/extension.ts` - Entry point
+- [x] `src/scanner/workspaceScanner.ts` - Find files
+- [x] `src/parser/importParser.ts` - Parse imports
+- [x] `src/parser/pathResolver.ts` - Resolve paths
 - [ ] `src/graph/graphBuilder.ts` - Build graph
 - [ ] `src/webview/panel.ts` - Manage webview
 - [ ] `src/watcher/fileWatcher.ts` - Watch changes
