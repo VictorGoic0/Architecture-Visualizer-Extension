@@ -93,8 +93,8 @@ None - core functionality working as expected
 - [x] **Node Sizing Toggle** - Switch between inDegree/outDegree sizing
 - [x] **Circular Dependency Highlighting** - Async cycle detection with red highlighting
 - [x] **Search/Highlight** - Real-time search with connected node/edge highlighting
-- [ ] Enhanced tooltip with import lists
-- [ ] Zoom level indicator with keyboard shortcuts
+- [x] **Enhanced Tooltip** - Shows actual import lists with truncation
+- [x] **Zoom Level Indicator** - Zoom controls with keyboard shortcuts (+/-/0)
 - [ ] Export functionality (PNG/SVG)
 
 ## Next Milestone

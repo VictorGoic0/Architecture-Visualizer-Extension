@@ -14,6 +14,8 @@ let cycleLinks = new Set(); // Links in cycles (format: "sourceId->targetId")
 let searchTerm = ''; // Current search term
 let matchingNodeIds = new Set(); // Node IDs that match current search
 let connectedNodeIds = new Set(); // Node IDs connected to matching nodes
+let currentZoom = 1.0; // Current zoom level
+let zoomBehavior = null; // D3 zoom behavior
 
 // Message listener for receiving graph data from extension
 window.addEventListener('message', event => {
@@ -88,6 +90,49 @@ if (searchInput) {
 		}
 	});
 }
+
+// Initialize zoom controls
+const zoomInBtn = document.getElementById('zoom-in');
+const zoomOutBtn = document.getElementById('zoom-out');
+const zoomResetBtn = document.getElementById('zoom-reset');
+const zoomLevelDisplay = document.getElementById('zoom-level');
+
+if (zoomInBtn && zoomOutBtn && zoomResetBtn && zoomLevelDisplay) {
+	zoomInBtn.addEventListener('click', (e) => {
+		e.preventDefault();
+		e.stopPropagation();
+		zoomIn();
+	});
+	
+	zoomOutBtn.addEventListener('click', (e) => {
+		e.preventDefault();
+		e.stopPropagation();
+		zoomOut();
+	});
+	
+	zoomResetBtn.addEventListener('click', (e) => {
+		e.preventDefault();
+		e.stopPropagation();
+		resetZoom();
+	});
+}
+
+// Keyboard shortcuts for zoom
+document.addEventListener('keydown', (e) => {
+	// Only handle if not typing in search input
+	if (document.activeElement === searchInput) return;
+	
+	if (e.key === '+' || e.key === '=') {
+		e.preventDefault();
+		zoomIn();
+	} else if (e.key === '-') {
+		e.preventDefault();
+		zoomOut();
+	} else if (e.key === '0') {
+		e.preventDefault();
+		resetZoom();
+	}
+});
 
 /**
  * Renders the dependency graph using D3.js
@@ -227,13 +272,19 @@ function renderGraph(graphData) {
 		.style('pointer-events', 'none');
 	
 	// Add zoom behavior
-	const zoom = d3.zoom()
+	zoomBehavior = d3.zoom()
 		.scaleExtent([0.1, 4])
 		.on('zoom', (event) => {
 			container.attr('transform', event.transform);
+			currentZoom = event.transform.k;
+			updateZoomDisplay();
 		});
 	
-	svg.call(zoom);
+	svg.call(zoomBehavior);
+	
+	// Initialize zoom display
+	currentZoom = 1.0;
+	updateZoomDisplay();
 	
 	// Start async cycle detection (non-blocking)
 	detectCircularDependenciesAsync(nodes, links);
@@ -512,6 +563,82 @@ function applySearchHighlighting() {
 			.style('opacity', 1);
 		linkElements.style('opacity', 0.6);
 	}
+}
+
+/**
+ * Updates zoom level display
+ */
+function updateZoomDisplay() {
+	if (zoomLevelDisplay) {
+		const percentage = Math.round(currentZoom * 100);
+		zoomLevelDisplay.textContent = `${percentage}%`;
+	}
+}
+
+/**
+ * Zooms in
+ */
+function zoomIn() {
+	if (!svg || !zoomBehavior) return;
+	
+	// Stop any ongoing transitions
+	svg.interrupt();
+	
+	// Get current transform
+	const currentTransform = d3.zoomTransform(svg.node());
+	const currentZoom = currentTransform.k;
+	
+	// Calculate new zoom (multiply by 1.2, but cap at 4x)
+	const newZoom = Math.min(4, currentZoom * 1.2);
+	
+	// Create a NEW transform with the current translation but new scale
+	const newTransform = d3.zoomIdentity
+		.translate(currentTransform.x, currentTransform.y)
+		.scale(newZoom);
+	
+	// Apply zoom transform
+	svg.call(zoomBehavior.transform, newTransform);
+}
+
+/**
+ * Zooms out
+ */
+function zoomOut() {
+	if (!svg || !zoomBehavior) return;
+	
+	// Stop any ongoing transitions
+	svg.interrupt();
+	
+	// Get current transform
+	const currentTransform = d3.zoomTransform(svg.node());
+	const currentZoom = currentTransform.k;
+	
+	// Calculate new zoom (divide by 1.2, but cap at 0.1x)
+	const newZoom = Math.max(0.1, currentZoom / 1.2);
+	
+	// Create a NEW transform with the current translation but new scale
+	const newTransform = d3.zoomIdentity
+		.translate(currentTransform.x, currentTransform.y)
+		.scale(newZoom);
+	
+	// Apply zoom transform
+	svg.call(zoomBehavior.transform, newTransform);
+}
+
+/**
+ * Resets zoom to 1.0
+ */
+function resetZoom() {
+	if (!svg || !zoomBehavior) return;
+	
+	// Stop ALL transitions on the SVG immediately
+	svg.interrupt();
+	
+	// Reset to identity (scale 1.0, no translation)
+	const resetTransform = d3.zoomIdentity;
+	
+	// Apply zoom transform immediately (no transition) for button clicks
+	svg.call(zoomBehavior.transform, resetTransform);
 }
 
 /**

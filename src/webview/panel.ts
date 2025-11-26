@@ -135,6 +135,12 @@ export class ArchitecturePanel {
 	<div id="graph"></div>
 	<div id="tooltip" class="tooltip"></div>
 	<div class="controls">
+		<div class="zoom-controls">
+			<button id="zoom-out" class="zoom-btn" title="Zoom out (-)">−</button>
+			<span id="zoom-level" class="zoom-level">100%</span>
+			<button id="zoom-in" class="zoom-btn" title="Zoom in (+)">+</button>
+			<button id="zoom-reset" class="zoom-btn" title="Reset zoom (0)">Reset</button>
+		</div>
 		<div class="search-container">
 			<input type="text" id="search-input" class="search-input" placeholder="Search files..." />
 			<button id="search-clear" class="search-clear" title="Clear search">×</button>

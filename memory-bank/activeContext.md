@@ -19,7 +19,15 @@ Working on demo enhancements from tasks-2.md:
   - Keeps connected nodes and edges at regular opacity
   - Keyboard shortcut (Ctrl/Cmd + F)
   - Match count display
-- Next: Task 4 (Polish Tooltip), Task 5 (Zoom Level Indicator)
+- ✅ Task 4: Polish Tooltip - COMPLETE
+  - Shows actual import lists instead of counts
+  - Truncates long lists with "and X more"
+  - Viewport-aware positioning
+- ✅ Task 5: Zoom Level Indicator - COMPLETE
+  - Zoom level display with percentage format
+  - Zoom in/out/reset buttons
+  - Keyboard shortcuts (+/-/0)
+  - Creates new transforms to prevent mutation issues
 
 ## Recent Changes
 - ✅ Extension scaffolded (package.json, tsconfig.json, folder structure)
@@ -43,6 +51,8 @@ Working on demo enhancements from tasks-2.md:
 - ✅ **Node Sizing Toggle** - Toggle to switch between inDegree and outDegree sizing (default: inDegree)
 - ✅ **Circular Dependency Highlighting** - Async cycle detection with red highlighting for cycles
 - ✅ **Search/Highlight** - Real-time search with connected node/edge highlighting
+- ✅ **Polish Tooltip** - Shows actual import lists with truncation
+- ✅ **Zoom Level Indicator** - Zoom controls with keyboard shortcuts
 - Node.js v22.20.0 confirmed and working
 
 ## Next Steps (Optional)

@@ -72,6 +72,15 @@ File Watcher ← → WebView Panel ← → D3.js Visualization
     - Keeps connected nodes and edges at regular opacity
     - Debounced input (300ms)
     - Keyboard shortcut: Ctrl/Cmd + F
+  - **Enhanced Tooltip**: Shows actual import lists
+    - Lists up to 10 imports/imported-by files
+    - Truncates with "and X more" for long lists
+    - Viewport-aware positioning
+  - **Zoom Controls**: Zoom level indicator with controls
+    - Real-time zoom level display (percentage format)
+    - Zoom in/out/reset buttons
+    - Keyboard shortcuts: + (zoom in), - (zoom out), 0 (reset)
+    - Creates new transforms to prevent mutation issues
 
 ## Data Structures
 

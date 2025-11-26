@@ -1,6 +1,6 @@
 # Architecture Visualizer - Demo Enhancement Tasks
 
-## Task 1: Node Sizing Toggle (20 min) ✅ COMPLETE
+## Task 1: Node Sizing Toggle ✅ COMPLETE
 **Goal**: Add toggle to switch between inDegree-based sizing and outDegree-based sizing
 
 ### Implementation Steps
@@ -37,7 +37,7 @@
 
 ---
 
-## Task 2: Circular Dependency Highlighting (20 min)
+## Task 2: Circular Dependency Highlighting
 **Goal**: Detect and visually highlight circular dependencies in the graph
 
 ### Implementation Steps
@@ -80,7 +80,7 @@
 
 ---
 
-## Task 3: Search/Highlight (25 min) ✅ COMPLETE
+## Task 3: Search/Highlight ✅ COMPLETE
 **Goal**: Add search input to find and highlight nodes matching search term
 
 ### Implementation Steps
@@ -128,7 +128,7 @@
 
 ---
 
-## Task 4: Polish Tooltip (15 min)
+## Task 4: Polish Tooltip
 **Goal**: Show actual list of imports in tooltip, not just counts
 
 ### Implementation Steps
@@ -165,7 +165,7 @@
 
 ---
 
-## Task 5: Zoom Level Indicator with Keyboard Shortcuts (20 min)
+## Task 5: Zoom Level Indicator with Keyboard Shortcuts ✅ COMPLETE
 **Goal**: Display current zoom level and add keyboard shortcuts for zoom in/out
 
 ### Implementation Steps
@@ -210,22 +210,22 @@
 - ✅ `+`/`=` key zooms in
 - ✅ `-` key zooms out
 - ✅ `0` key resets zoom
-- ✅ Indicator shows percentage or multiplier format
+- ✅ Indicator shows percentage format (e.g., "100%")
 - ✅ Keyboard shortcuts work when webview is focused
 - ✅ Zoom limits are respected (0.1x to 4x)
+- ✅ Zoom buttons work correctly (create new transforms instead of modifying existing)
+- ✅ Reset button displays "Reset" text
 
 ---
 
 ## Summary
 
-**Total Estimated Time**: ~100 minutes (1 hour 40 minutes)
-
 **Priority Order** (for demo impact):
-1. Search/highlight (25 min) - High UX impact
-2. Circular dependency highlighting (20 min) - Shows technical depth
-3. Node sizing toggle (20 min) - Domain knowledge
-4. Zoom level indicator (20 min) - Polish and usability
-5. Polish tooltip (15 min) - Quick win for polish
+1. Search/highlight - High UX impact
+2. Circular dependency highlighting - Shows technical depth
+3. Node sizing toggle - Domain knowledge
+4. Zoom level indicator - Polish and usability
+5. Polish tooltip - Quick win for polish
 
 **Files That Will Be Modified**:
 - `media/graph.html` - UI controls (toggle, search, zoom indicator)
