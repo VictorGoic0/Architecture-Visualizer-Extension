@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>Architecture Visualization (Canvas Mode)</title>
+	<link rel="stylesheet" href="canvasStyles.css">
+	<script src="https://d3js.org/d3.v7.min.js"></script>
+</head>
+<body>
+	<div id="loading" class="loading">
+		<div class="spinner"></div>
+		<div class="loading-text">Loading graph...</div>
+	</div>
+	<div id="message" class="message hidden"></div>
+	<canvas id="graphCanvas"></canvas>
+	<div class="controls">
+		<div class="zoom-controls">
+			<button id="zoom-out" class="zoom-btn" title="Zoom out (-)">−</button>
+			<span id="zoom-level" class="zoom-level">100%</span>
+			<button id="zoom-in" class="zoom-btn" title="Zoom in (+)">+</button>
+			<button id="zoom-reset" class="zoom-btn" title="Reset zoom (0)">Reset</button>
+		</div>
+		<button id="refresh-btn" class="refresh-btn" title="Refresh graph">⟳ Refresh</button>
+	</div>
+	<script src="canvasGraph.js"></script>
+</body>
+</html>
+

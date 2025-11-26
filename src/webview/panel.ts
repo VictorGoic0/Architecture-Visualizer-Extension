@@ -13,6 +13,7 @@ export class ArchitecturePanel {
 	private readonly _panel: vscode.WebviewPanel;
 	private readonly _extensionPath: string;
 	private _disposables: vscode.Disposable[] = [];
+	private _isLargeRepo: boolean = false;
 
 	private constructor(panel: vscode.WebviewPanel, extensionPath: string) {
 		this._panel = panel;
@@ -78,6 +79,18 @@ export class ArchitecturePanel {
 	 */
 	public updateGraph(graph: DependencyGraph) {
 		if (this._panel) {
+			// Task 1.1: Check if this is a large repo (>=1000 nodes)
+			const isLargeRepo = graph.nodes.length >= 1000;
+			
+			// Task 1.2: Store the flag
+			// If repo size changed, we need to reload the webview with correct mode
+			if (isLargeRepo !== this._isLargeRepo) {
+				this._isLargeRepo = isLargeRepo;
+				// Reload webview content with correct mode
+				this._panel.webview.html = this._getWebviewContent();
+			}
+			
+			// Task 1.5: Send graph data (works for both SVG and Canvas modes)
 			this._panel.webview.postMessage({
 				type: 'graph-update',
 				data: graph
@@ -107,8 +120,23 @@ export class ArchitecturePanel {
 
 	/**
 	 * Gets the HTML content for the webview
+	 * Task 1.3: Conditionally loads SVG or Canvas mode based on repo size
 	 */
 	private _getWebviewContent(): string {
+		// Task 1.3: Conditionally load based on repo size
+		if (this._isLargeRepo) {
+			// Canvas mode for large repos
+			return this._getCanvasWebviewContent();
+		} else {
+			// SVG mode for small repos (existing)
+			return this._getSVGWebviewContent();
+		}
+	}
+
+	/**
+	 * Gets the HTML content for SVG mode (small repos)
+	 */
+	private _getSVGWebviewContent(): string {
 		// Get paths to local resources
 		const scriptPath = this._panel.webview.asWebviewUri(
 			vscode.Uri.file(path.join(this._extensionPath, 'media', 'graph.js'))
@@ -150,6 +178,49 @@ export class ArchitecturePanel {
 			<input type="checkbox" id="size-toggle">
 			<span>Size by Dependencies</span>
 		</label>
+		<button id="refresh-btn" class="refresh-btn" title="Refresh graph">⟳ Refresh</button>
+	</div>
+	<script src="${scriptPath}"></script>
+</body>
+</html>`;
+	}
+
+	/**
+	 * Gets the HTML content for Canvas mode (large repos)
+	 * Task 1.4: Load canvas mode files
+	 */
+	private _getCanvasWebviewContent(): string {
+		// Task 1.4: Get paths to canvas mode resources
+		const scriptPath = this._panel.webview.asWebviewUri(
+			vscode.Uri.file(path.join(this._extensionPath, 'media', 'canvasGraph.js'))
+		);
+		const stylePath = this._panel.webview.asWebviewUri(
+			vscode.Uri.file(path.join(this._extensionPath, 'media', 'canvasStyles.css'))
+		);
+
+		return `<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>Architecture Visualization (Canvas Mode)</title>
+	<link rel="stylesheet" href="${stylePath}">
+	<script src="https://d3js.org/d3.v7.min.js"></script>
+</head>
+<body>
+	<div id="loading" class="loading">
+		<div class="spinner"></div>
+		<div class="loading-text">Loading graph...</div>
+	</div>
+	<div id="message" class="message hidden"></div>
+	<canvas id="graphCanvas"></canvas>
+	<div class="controls">
+		<div class="zoom-controls">
+			<button id="zoom-out" class="zoom-btn" title="Zoom out (-)">−</button>
+			<span id="zoom-level" class="zoom-level">100%</span>
+			<button id="zoom-in" class="zoom-btn" title="Zoom in (+)">+</button>
+			<button id="zoom-reset" class="zoom-btn" title="Reset zoom (0)">Reset</button>
+		</div>
 		<button id="refresh-btn" class="refresh-btn" title="Refresh graph">⟳ Refresh</button>
 	</div>
 	<script src="${scriptPath}"></script>

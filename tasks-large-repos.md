@@ -25,103 +25,103 @@ This document breaks down the implementation of Canvas rendering mode for large 
 
 ### 1. Backend: Detection & Routing (panel.ts)
 
-- [ ] 1.1. In `updateGraph()` method, check if `graph.nodes.length >= 1000`
-- [ ] 1.2. Store `isLargeRepo` flag in panel instance
-- [ ] 1.3. Modify `_getWebviewContent()` to conditionally load:
+- [x] 1.1. In `updateGraph()` method, check if `graph.nodes.length >= 1000`
+- [x] 1.2. Store `isLargeRepo` flag in panel instance
+- [x] 1.3. Modify `_getWebviewContent()` to conditionally load:
   - If large repo: Load `canvasGraph.html` and `canvasGraph.js`
   - If small repo: Load `graph.html` and `graph.js` (existing)
-- [ ] 1.4. Update resource paths for canvas mode files
-- [ ] 1.5. Ensure canvas mode gets same graph data via `graph-update` message
+- [x] 1.4. Update resource paths for canvas mode files
+- [x] 1.5. Ensure canvas mode gets same graph data via `graph-update` message
 
 ### 2. Frontend: Canvas HTML (canvasGraph.html)
 
-- [ ] 2.1. Create new `media/canvasGraph.html` file
-- [ ] 2.2. Include D3.js from CDN
-- [ ] 2.3. Include `canvasStyles.css` stylesheet
-- [ ] 2.4. Create canvas element: `<canvas id="graphCanvas"></canvas>`
-- [ ] 2.5. Add basic controls structure (refresh button, zoom controls)
-- [ ] 2.6. Include `canvasGraph.js` script
-- [ ] 2.7. Add loading/message divs (same as SVG mode)
+- [x] 2.1. Create new `media/canvasGraph.html` file
+- [x] 2.2. Include D3.js from CDN
+- [x] 2.3. Include `canvasStyles.css` stylesheet
+- [x] 2.4. Create canvas element: `<canvas id="graphCanvas"></canvas>`
+- [x] 2.5. Add basic controls structure (refresh button, zoom controls)
+- [x] 2.6. Include `canvasGraph.js` script
+- [x] 2.7. Add loading/message divs (same as SVG mode)
 
 ### 3. Frontend: Canvas Styles (canvasStyles.css)
 
-- [ ] 3.1. Create new `media/canvasStyles.css` file
-- [ ] 3.2. Style canvas element (full width/height, cursor styles)
-- [ ] 3.3. Style controls (zoom buttons, refresh button)
-- [ ] 3.4. Style loading spinner and message displays
-- [ ] 3.5. Ensure canvas is positioned correctly
+- [x] 3.1. Create new `media/canvasStyles.css` file
+- [x] 3.2. Style canvas element (full width/height, cursor styles)
+- [x] 3.3. Style controls (zoom buttons, refresh button)
+- [x] 3.4. Style loading spinner and message displays
+- [x] 3.5. Ensure canvas is positioned correctly
 
 ### 4. Frontend: Canvas Logic (canvasGraph.js)
 
 #### 4.1. Initialization & Setup
-- [ ] 4.1.1. Get VS Code API: `const vscode = acquireVsCodeApi();`
-- [ ] 4.1.2. Get canvas element and 2D context
-- [ ] 4.1.3. Set canvas dimensions to window size
-- [ ] 4.1.4. Initialize global variables (nodes, links, simulation, transform, etc.)
-- [ ] 4.1.5. Set up window resize handler to update canvas size
+- [x] 4.1.1. Get VS Code API: `const vscode = acquireVsCodeApi();`
+- [x] 4.1.2. Get canvas element and 2D context
+- [x] 4.1.3. Set canvas dimensions to window size
+- [x] 4.1.4. Initialize global variables (nodes, links, simulation, transform, etc.)
+- [x] 4.1.5. Set up window resize handler to update canvas size
 
 #### 4.2. Message Handling
-- [ ] 4.2.1. Listen for `graph-update` messages
-- [ ] 4.2.2. Listen for `show-message` messages
-- [ ] 4.2.3. Call `renderCanvasGraph()` on graph-update
-- [ ] 4.2.4. Handle refresh button click
+- [x] 4.2.1. Listen for `graph-update` messages
+- [x] 4.2.2. Listen for `show-message` messages
+- [x] 4.2.3. Call `renderCanvasGraph()` on graph-update
+- [x] 4.2.4. Handle refresh button click
 
 #### 4.3. Graph Rendering
-- [ ] 4.3.1. Create `renderCanvasGraph(graphData)` function
-- [ ] 4.3.2. Handle empty graph case (show message)
-- [ ] 4.3.3. Prepare nodes and links data (same structure as SVG mode)
-- [ ] 4.3.4. Create D3 force simulation with same forces:
+- [x] 4.3.1. Create `renderCanvasGraph(graphData)` function
+- [x] 4.3.2. Handle empty graph case (show message)
+- [x] 4.3.3. Prepare nodes and links data (same structure as SVG mode)
+- [x] 4.3.4. Create D3 force simulation with same forces:
   - `force('link', d3.forceLink(links).id(d => d.id).distance(100))`
   - `force('charge', d3.forceManyBody().strength(-300))`
   - `force('center', d3.forceCenter(width/2, height/2))`
   - `force('collision', d3.forceCollide().radius(20))`
-- [ ] 4.3.5. Set up `simulation.on('tick', drawCanvas)` handler
-- [ ] 4.3.6. Store simulation reference for cleanup
+- [x] 4.3.5. Set up `simulation.on('tick', drawCanvas)` handler
+- [x] 4.3.6. Store simulation reference for cleanup
 
 #### 4.4. Canvas Drawing
-- [ ] 4.4.1. Create `drawCanvas()` function called on simulation tick
-- [ ] 4.4.2. Clear canvas: `context.clearRect(0, 0, width, height)`
-- [ ] 4.4.3. Apply zoom/pan transform:
+- [x] 4.4.1. Create `drawCanvas()` function called on simulation tick
+- [x] 4.4.2. Clear canvas: `context.clearRect(0, 0, width, height)`
+- [x] 4.4.3. Apply zoom/pan transform:
   - `context.save()`
   - `context.translate(transform.x, transform.y)`
   - `context.scale(transform.k)`
-- [ ] 4.4.4. Draw edges:
+- [x] 4.4.4. Draw edges:
   - Set `strokeStyle`, `lineWidth`, `globalAlpha`
   - Loop through links, draw lines with `beginPath()`, `moveTo()`, `lineTo()`, `stroke()`
-- [ ] 4.4.5. Draw nodes:
+- [x] 4.4.5. Draw nodes:
   - Set `globalAlpha = 1`
   - Loop through nodes, draw circles with `arc()`
   - Color by language (TypeScript: `#3178c6`, JavaScript: `#f7df1e`)
   - Fill and stroke nodes
-- [ ] 4.4.6. Draw labels (if zoomed in enough):
+- [x] 4.4.6. Draw labels (if zoomed in enough):
   - Check if `transform.k > 0.8`
   - Set font, fillStyle
   - Draw text for each node
-- [ ] 4.4.7. Restore context: `context.restore()`
+- [x] 4.4.7. Restore context: `context.restore()`
 
 #### 4.5. Zoom & Pan (REQUIRED)
-- [ ] 4.5.1. Create D3 zoom behavior: `d3.zoom().scaleExtent([0.1, 4])`
-- [ ] 4.5.2. Attach zoom to canvas element: `d3.select('#graphCanvas').call(zoomBehavior)`
-- [ ] 4.5.3. Handle zoom event:
+- [x] 4.5.1. Create D3 zoom behavior: `d3.zoom().scaleExtent([0.1, 4])`
+- [x] 4.5.2. Attach zoom to canvas element: `d3.select('#graphCanvas').call(zoomBehavior)`
+- [x] 4.5.3. Handle zoom event:
   - Store transform: `transform = event.transform`
   - Update zoom level display
   - Redraw canvas (triggered by simulation tick)
-- [ ] 4.5.4. Implement zoom in button (multiply scale by 1.2, cap at 4)
-- [ ] 4.5.5. Implement zoom out button (divide scale by 1.2, cap at 0.1)
-- [ ] 4.5.6. Implement zoom reset button (reset to identity transform)
-- [ ] 4.5.7. Update zoom level display: `updateZoomDisplay()`
-- [ ] 4.5.8. Support keyboard shortcuts: `+`/`-`/`0` for zoom (if not typing)
+- [x] 4.5.4. Implement zoom in button (multiply scale by 1.2, cap at 4)
+- [x] 4.5.5. Implement zoom out button (divide scale by 1.2, cap at 0.1)
+- [x] 4.5.6. Implement zoom reset button (reset to identity transform)
+- [x] 4.5.7. Update zoom level display: `updateZoomDisplay()`
+- [x] 4.5.8. Support keyboard shortcuts: `+`/`-`/`0` for zoom (if not typing)
 
 #### 4.6. Node Sizing
-- [ ] 4.6.1. Create radius calculation function (same logic as SVG mode)
-- [ ] 4.6.2. Support inDegree and outDegree sizing (can add toggle later)
-- [ ] 4.6.3. Use D3 scales for radius calculation
+- [x] 4.6.1. Create radius calculation function (same logic as SVG mode)
+- [x] 4.6.2. Support inDegree and outDegree sizing (can add toggle later)
+- [x] 4.6.3. Use D3 scales for radius calculation
 
 #### 4.7. Cleanup & Utilities
-- [ ] 4.7.1. Create `showLoading()` and `hideLoading()` functions
-- [ ] 4.7.2. Create `showMessage()` and `hideMessage()` functions
-- [ ] 4.7.3. Handle simulation cleanup on graph updates
-- [ ] 4.7.4. Handle window resize (update canvas size, restart simulation)
+- [x] 4.7.1. Create `showLoading()` and `hideLoading()` functions
+- [x] 4.7.2. Create `showMessage()` and `hideMessage()` functions
+- [x] 4.7.3. Handle simulation cleanup on graph updates
+- [x] 4.7.4. Handle window resize (update canvas size, restart simulation)
 
 ### 5. Integration & Testing
 
