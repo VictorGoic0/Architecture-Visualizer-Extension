@@ -139,6 +139,150 @@ This document breaks down the implementation of Canvas rendering mode for large 
 
 ---
 
+## Phase 2: Canvas Tooltips & Hover Highlighting
+
+**Goal**: Add tooltip functionality to Canvas mode, matching SVG mode behavior. Show file information on hover with performance optimizations for large repos.
+
+**Performance Strategy:**
+- **Hit Testing Frequency**: 10fps (10 checks per second = 100ms throttle)
+  - Check which node is under cursor every 100ms
+  - Much lighter than 60fps, but still feels responsive
+- **Tooltip Delay**: 300ms
+  - Wait 300ms after detecting hover before showing tooltip
+  - Prevents flickering when mouse moves quickly
+  - Good balance between responsiveness and stability
+- **Viewport Culling**: Only check nodes in visible viewport
+  - Transform viewport bounds from screen space to graph space
+  - Only test nodes that are actually visible
+  - Reduces 25k node checks to ~100-1000 visible nodes
+- **Early Exit**: Stop checking once we find a match
+  - As soon as we find a node under cursor, stop iterating
+  - Don't check remaining nodes unnecessarily
+- **Cache Transformed Coordinates**: 
+  - **What it means**: When zoomed/panned, nodes are drawn at transformed positions. Mouse coordinates are in screen space, but we need to check against nodes in graph space.
+  - **How it works**: 
+    1. Transform mouse coordinates from screen space → graph space using inverse transform
+    2. Cache the viewport bounds in graph space (what's visible after zoom/pan)
+    3. Only recalculate viewport bounds when zoom/pan changes (not on every mousemove)
+    4. Filter nodes to only those within cached viewport bounds before distance checking
+  - **Benefit**: Avoids transforming every node position on every check. Only transforms mouse coords once, and filters nodes by cached viewport bounds.
+- **Immediate Hide**: Hide tooltip immediately on mouseout (no delay)
+
+**What this adds:**
+- Hover highlighting (node stroke increases, brightness increases)
+- Tooltip with file information (same as SVG mode: path, language, imports, imported by)
+- Smooth performance even with 25k+ nodes
+
+---
+
+## Task Breakdown: Phase 2
+
+### 6. HTML & CSS Updates
+
+- [x] 6.1. Add tooltip div to `canvasGraph.html`: `<div id="tooltip" class="tooltip"></div>`
+- [x] 6.2. Add tooltip styles to `canvasStyles.css` (copy from `styles.css` tooltip styles)
+
+### 7. Mouse Event Handling
+
+- [x] 7.1. Add `mousemove` event listener to canvas element
+- [x] 7.2. Implement throttling: Check every 100ms (10fps)
+  - Use `Date.now()` to track last check time
+  - Skip if `now - lastCheckTime < 100`
+- [x] 7.3. Add `mouseout` event listener to canvas element
+  - Hide tooltip immediately on mouseout
+  - Clear hovered node state
+  - Clear tooltip timeout
+
+### 8. Viewport Culling & Coordinate Transformation
+
+- [x] 8.1. Create function `getViewportBounds()`:
+  - Transform viewport corners from screen space to graph space
+  - Use inverse transform: `transform.invert([x, y])`
+  - Return bounding box: `{ minX, maxX, minY, maxY }`
+- [x] 8.2. Cache viewport bounds:
+  - Store in variable: `let cachedViewportBounds = null`
+  - Recalculate only when transform changes (in zoom handler)
+  - Recalculate on window resize
+- [x] 8.3. Create function `isNodeInViewport(node, viewportBounds)`:
+  - Check if node position is within viewport bounds
+  - Account for node radius (node might be partially visible)
+- [x] 8.4. Filter nodes by viewport before hit testing:
+  - Use `nodes.filter(node => isNodeInViewport(node, cachedViewportBounds))`
+  - Only check visible nodes for hover
+
+### 9. Hit Testing (Distance-Based)
+
+- [x] 9.1. Create function `findNodeUnderCursor(mouseX, mouseY)`:
+  - Transform mouse coordinates from screen space to graph space
+  - Use `transform.invert([mouseX, mouseY])` to get graph coordinates
+  - Iterate through viewport-filtered nodes
+  - Calculate distance: `Math.sqrt((mx - nx)² + (my - ny)²)`
+  - Check if distance < node radius
+  - **Early exit**: Return first matching node (don't check remaining)
+- [x] 9.2. Handle edge cases:
+  - Return `null` if no node found
+  - Handle nodes that haven't been positioned yet (`x === undefined`)
+
+### 10. Hover State Management
+
+- [x] 10.1. Add global variable: `let hoveredNode = null`
+- [x] 10.2. Track hovered node changes:
+  - Compare new hovered node with previous
+  - Only redraw if hovered node changed
+- [x] 10.3. Update `drawCanvas()` to highlight hovered node:
+  - Draw hovered node with increased stroke width (3px instead of 2px)
+  - Draw hovered node with increased brightness (multiply RGB values by 1.2)
+  - Draw hovered node after other nodes (so it appears on top)
+
+### 11. Tooltip Display
+
+- [x] 11.1. Create `showTooltip(event, node)` function:
+  - Reuse tooltip HTML generation from SVG mode
+  - Format: file path, language, imports list (max 10), imported by list (max 10)
+  - Calculate tooltip position (viewport-aware, same as SVG mode)
+  - Set tooltip HTML content
+  - Show tooltip (add `visible` class)
+- [x] 11.2. Create `hideTooltip()` function:
+  - Hide tooltip (remove `visible` class)
+- [x] 11.3. Implement 300ms delay:
+  - Use `setTimeout` to delay tooltip display
+  - Store timeout ID: `let tooltipTimeout = null`
+  - Clear timeout if mouse moves to different node or mouseout
+- [x] 11.4. Handle tooltip positioning:
+  - Use `event.pageX` and `event.pageY` for mouse position
+  - Adjust if tooltip would overflow viewport edges
+  - Same logic as SVG mode tooltip positioning
+
+### 12. Integration
+
+- [x] 12.1. Connect mousemove handler to hit testing:
+  - Call `findNodeUnderCursor()` with mouse coordinates
+  - Update `hoveredNode` if changed
+  - Redraw canvas if hovered node changed
+  - Start tooltip timeout if new node hovered
+- [x] 12.2. Update zoom handler to invalidate viewport cache:
+  - Clear `cachedViewportBounds` when transform changes
+  - Recalculate on next mousemove
+- [x] 12.3. Update window resize handler:
+  - Clear `cachedViewportBounds` on resize
+  - Recalculate on next mousemove
+
+### 13. Testing
+
+- [ ] 13.1. Test tooltip appears after 300ms hover
+- [ ] 13.2. Test tooltip hides immediately on mouseout
+- [ ] 13.3. Test tooltip doesn't flicker when moving mouse quickly
+- [ ] 13.4. Test hover highlighting works (stroke width, brightness)
+- [ ] 13.5. Test tooltip shows correct file information
+- [ ] 13.6. Test tooltip positioning (viewport-aware)
+- [ ] 13.7. Test performance with large repos (25k+ nodes)
+- [ ] 13.8. Test viewport culling works (only visible nodes checked)
+- [ ] 13.9. Test early exit works (stops checking after finding match)
+- [ ] 13.10. Test tooltip works at different zoom levels
+- [ ] 13.11. Test tooltip works after panning
+
+---
+
 ## Implementation Notes
 
 ### D3.js + Canvas Architecture

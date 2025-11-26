@@ -11,6 +11,16 @@ let zoomBehavior = null; // D3 zoom behavior
 let transform = d3.zoomIdentity; // Current zoom/pan transform
 let sizeByDegree = false; // Node sizing mode (false = inDegree, true = outDegree)
 
+// Task 10.1: Hover state management
+let hoveredNode = null; // Currently hovered node
+let cachedViewportBounds = null; // Task 8.2: Cached viewport bounds in graph space
+let tooltipTimeout = null; // Task 11.3: Timeout for tooltip delay
+let lastCheckTime = 0; // Task 7.2: For throttling mousemove
+let currentMouseX = 0; // Current mouse X position (for tooltip)
+let currentMouseY = 0; // Current mouse Y position (for tooltip)
+const CHECK_INTERVAL = 100; // Task 7.2: 10fps = 100ms
+const TOOLTIP_DELAY = 300; // Task 11.3: 300ms delay before showing tooltip
+
 // Task 4.1.2: Get canvas element and 2D context
 canvas = document.getElementById('graphCanvas');
 if (!canvas) {
@@ -37,6 +47,8 @@ window.addEventListener('resize', () => {
 		simulation.force('center', d3.forceCenter(width / 2, height / 2));
 		simulation.alpha(0.3).restart();
 	}
+	// Task 12.3: Clear viewport cache on resize
+	cachedViewportBounds = null;
 });
 
 // Task 4.2.1: Listen for graph-update messages
@@ -175,6 +187,8 @@ function renderCanvasGraph(graphData) {
 			transform = event.transform;
 			currentZoom = event.transform.k;
 			updateZoomDisplay();
+			// Task 12.2: Invalidate viewport cache when transform changes
+			cachedViewportBounds = null;
 			// Redraw canvas (will be triggered by simulation tick)
 			drawCanvas();
 		});
@@ -188,6 +202,13 @@ function renderCanvasGraph(graphData) {
 	currentZoom = 1.0;
 	transform = d3.zoomIdentity;
 	updateZoomDisplay();
+	
+	// Task 7.1: Add mousemove event listener to canvas element
+	if (canvas) {
+		canvas.addEventListener('mousemove', handleMouseMove);
+		// Task 7.3: Add mouseout event listener
+		canvas.addEventListener('mouseout', handleMouseOut);
+	}
 }
 
 /**
@@ -224,27 +245,18 @@ function drawCanvas() {
 	// Task 4.4.5: Draw nodes
 	context.globalAlpha = 1;
 	
+	// Draw non-hovered nodes first
 	nodes.forEach(node => {
+		if (node === hoveredNode) return; // Skip hovered node, draw it last
 		if (node.x === undefined || node.y === undefined) return;
 		
-		// Task 4.6.1: Create radius calculation function (same logic as SVG mode)
-		const radius = getNodeRadius(node, sizeByDegree);
-		
-		context.beginPath();
-		context.arc(node.x, node.y, radius, 0, 2 * Math.PI);
-		
-		// Color by language (TypeScript: #3178c6, JavaScript: #f7df1e)
-		if (node.language === 'typescript') {
-			context.fillStyle = '#3178c6';
-		} else {
-			context.fillStyle = '#f7df1e';
-		}
-		
-		context.fill();
-		context.strokeStyle = '#fff';
-		context.lineWidth = 2;
-		context.stroke();
+		drawNode(node, false);
 	});
+	
+	// Task 10.3: Draw hovered node last (so it appears on top) with highlight
+	if (hoveredNode && hoveredNode.x !== undefined && hoveredNode.y !== undefined) {
+		drawNode(hoveredNode, true);
+	}
 	
 	// Task 4.4.6: Draw labels (if zoomed in enough)
 	if (transform.k > 0.8) {
@@ -280,6 +292,302 @@ function getNodeRadius(node, sizeByDegree) {
 	} else {
 		// Fallback uniform sizing
 		return 8;
+	}
+}
+
+/**
+ * Draw a single node
+ * @param {Object} node - The node to draw
+ * @param {boolean} isHovered - Whether this node is hovered (for highlighting)
+ */
+function drawNode(node, isHovered) {
+	if (node.x === undefined || node.y === undefined) return;
+	
+	let radius = getNodeRadius(node, sizeByDegree);
+	
+	// Make highlighted node significantly larger (1.8x)
+	if (isHovered) {
+		radius = radius * 1.8;
+	}
+	
+	context.beginPath();
+	context.arc(node.x, node.y, radius, 0, 2 * Math.PI);
+	
+	// Color by language (TypeScript: #3178c6, JavaScript: #f7df1e)
+	let fillColor = node.language === 'typescript' ? '#3178c6' : '#f7df1e';
+	
+	// Make highlighted node blue
+	if (isHovered) {
+		fillColor = '#4a9eff'; // Bright blue for hovered nodes
+	}
+	
+	context.fillStyle = fillColor;
+	context.fill();
+	
+	// Task 10.3: Increased stroke width for hovered node (3px instead of 2px)
+	context.strokeStyle = '#fff';
+	context.lineWidth = isHovered ? 3 : 2;
+	context.stroke();
+}
+
+/**
+ * Task 8.1: Get viewport bounds in graph space
+ * @returns {Object} Viewport bounds { minX, maxX, minY, maxY }
+ */
+function getViewportBounds() {
+	if (!transform) return null;
+	
+	// Transform viewport corners from screen space to graph space
+	const topLeft = transform.invert([0, 0]);
+	const topRight = transform.invert([width, 0]);
+	const bottomLeft = transform.invert([0, height]);
+	const bottomRight = transform.invert([width, height]);
+	
+	// Find min/max bounds
+	const minX = Math.min(topLeft[0], topRight[0], bottomLeft[0], bottomRight[0]);
+	const maxX = Math.max(topLeft[0], topRight[0], bottomLeft[0], bottomRight[0]);
+	const minY = Math.min(topLeft[1], topRight[1], bottomLeft[1], bottomRight[1]);
+	const maxY = Math.max(topLeft[1], topRight[1], bottomLeft[1], bottomRight[1]);
+	
+	return { minX, maxX, minY, maxY };
+}
+
+/**
+ * Task 8.3: Check if node is in viewport
+ * @param {Object} node - The node to check
+ * @param {Object} viewportBounds - Viewport bounds { minX, maxX, minY, maxY }
+ * @returns {boolean} True if node is in viewport
+ */
+function isNodeInViewport(node, viewportBounds) {
+	if (!viewportBounds || node.x === undefined || node.y === undefined) return false;
+	
+	const radius = getNodeRadius(node, sizeByDegree);
+	
+	// Check if node (with radius) intersects viewport
+	return node.x + radius >= viewportBounds.minX &&
+	       node.x - radius <= viewportBounds.maxX &&
+	       node.y + radius >= viewportBounds.minY &&
+	       node.y - radius <= viewportBounds.maxY;
+}
+
+/**
+ * Task 9.1: Find node under cursor using distance-based hit testing
+ * @param {number} mouseX - Mouse X coordinate in screen space
+ * @param {number} mouseY - Mouse Y coordinate in screen space
+ * @returns {Object|null} The node under cursor, or null if none
+ */
+function findNodeUnderCursor(mouseX, mouseY) {
+	if (!transform || nodes.length === 0) return null;
+	
+	// Task 9.1: Transform mouse coordinates from screen space to graph space
+	const graphCoords = transform.invert([mouseX, mouseY]);
+	const graphX = graphCoords[0];
+	const graphY = graphCoords[1];
+	
+	// Task 8.2 & 8.4: Get or calculate cached viewport bounds, filter nodes
+	if (!cachedViewportBounds) {
+		cachedViewportBounds = getViewportBounds();
+	}
+	
+	// Task 8.4: Filter nodes by viewport before hit testing
+	const visibleNodes = nodes.filter(node => isNodeInViewport(node, cachedViewportBounds));
+	
+	// Task 9.1: Iterate through visible nodes, calculate distance, early exit
+	for (const node of visibleNodes) {
+		if (node.x === undefined || node.y === undefined) continue;
+		
+		const radius = getNodeRadius(node, sizeByDegree);
+		const dx = graphX - node.x;
+		const dy = graphY - node.y;
+		const distance = Math.sqrt(dx * dx + dy * dy);
+		
+		// Task 9.1: Early exit - return first matching node
+		if (distance < radius) {
+			return node;
+		}
+	}
+	
+	// Task 9.2: Return null if no node found
+	return null;
+}
+
+/**
+ * Task 7.1 & 7.2: Handle mousemove with throttling (10fps)
+ * @param {MouseEvent} event - Mouse event
+ */
+function handleMouseMove(event) {
+	// Task 7.2: Throttle to 10fps (100ms)
+	const now = Date.now();
+	if (now - lastCheckTime < CHECK_INTERVAL) return;
+	lastCheckTime = now;
+	
+	// Get mouse coordinates relative to canvas
+	const rect = canvas.getBoundingClientRect();
+	const mouseX = event.clientX - rect.left;
+	const mouseY = event.clientY - rect.top;
+	
+	// Store current mouse position for tooltip (fixes stale event issue)
+	currentMouseX = event.pageX;
+	currentMouseY = event.pageY;
+	
+	// Task 9.1: Find node under cursor
+	const nodeUnderCursor = findNodeUnderCursor(mouseX, mouseY);
+	
+	// Task 10.2: Track hovered node changes, only redraw if changed
+	if (nodeUnderCursor !== hoveredNode) {
+		hoveredNode = nodeUnderCursor;
+		
+		// Redraw canvas to show/hide highlight
+		drawCanvas();
+		
+		// Task 11.3 & 12.1: Handle tooltip with delay
+		if (hoveredNode) {
+			// Clear existing timeout
+			if (tooltipTimeout) {
+				clearTimeout(tooltipTimeout);
+			}
+			// Task 11.3: Set 300ms delay before showing tooltip
+			tooltipTimeout = setTimeout(() => {
+				// Use stored mouse position instead of stale event
+				showTooltip(currentMouseX, currentMouseY, hoveredNode);
+			}, TOOLTIP_DELAY);
+		} else {
+			// Task 7.3: Hide tooltip immediately if no node hovered
+			if (tooltipTimeout) {
+				clearTimeout(tooltipTimeout);
+				tooltipTimeout = null;
+			}
+			hideTooltip();
+		}
+	} else if (hoveredNode && tooltipTimeout === null) {
+		// If tooltip is already showing and mouse moved, update position
+		const tooltip = document.getElementById('tooltip');
+		if (tooltip && tooltip.classList.contains('visible')) {
+			// Update tooltip position to follow mouse
+			const tooltipWidth = 400;
+			const tooltipHeight = 500;
+			const padding = 10;
+			
+			let x = currentMouseX + padding;
+			let y = currentMouseY - padding;
+			
+			if (x + tooltipWidth > window.innerWidth) {
+				x = currentMouseX - tooltipWidth - padding;
+			}
+			if (y + tooltipHeight > window.innerHeight) {
+				y = currentMouseY - tooltipHeight - padding;
+			}
+			if (x < 0) x = padding;
+			if (y < 0) y = padding;
+			
+			tooltip.style.left = x + 'px';
+			tooltip.style.top = y + 'px';
+		}
+	}
+}
+
+/**
+ * Task 7.3: Handle mouseout - hide tooltip immediately
+ * @param {MouseEvent} event - Mouse event
+ */
+function handleMouseOut(event) {
+	// Task 7.3: Clear hovered node state
+	hoveredNode = null;
+	
+	// Task 7.3: Clear tooltip timeout
+	if (tooltipTimeout) {
+		clearTimeout(tooltipTimeout);
+		tooltipTimeout = null;
+	}
+	
+	// Task 7.3: Hide tooltip immediately
+	hideTooltip();
+	
+	// Redraw to remove highlight
+	drawCanvas();
+}
+
+/**
+ * Task 11.1: Show tooltip with file information
+ * @param {number} pageX - Mouse X position in page coordinates
+ * @param {number} pageY - Mouse Y position in page coordinates
+ * @param {Object} node - The node data
+ */
+function showTooltip(pageX, pageY, node) {
+	const tooltip = document.getElementById('tooltip');
+	if (!tooltip) {
+		// Tooltip div should always exist, but if it doesn't, create it
+		const tooltipDiv = document.createElement('div');
+		tooltipDiv.id = 'tooltip';
+		tooltipDiv.className = 'tooltip';
+		document.body.appendChild(tooltipDiv);
+		return showTooltip(pageX, pageY, node); // Retry with newly created element
+	}
+	
+	// Task 11.4: Calculate position, adjusting to stay within viewport
+	const tooltipWidth = 400; // max-width from CSS
+	const tooltipHeight = 500; // max-height from CSS
+	const padding = 10;
+	
+	let x = pageX + padding;
+	let y = pageY - padding;
+	
+	// Adjust if tooltip would overflow right edge
+	if (x + tooltipWidth > window.innerWidth) {
+		x = pageX - tooltipWidth - padding;
+	}
+	
+	// Adjust if tooltip would overflow bottom edge
+	if (y + tooltipHeight > window.innerHeight) {
+		y = pageY - tooltipHeight - padding;
+	}
+	
+	// Ensure tooltip doesn't go off left or top
+	if (x < 0) x = padding;
+	if (y < 0) y = padding;
+	
+	// Task 11.1: Format imports list (max 10 items)
+	const imports = node.imports || [];
+	const importsList = imports.slice(0, 10).map(imp => `<li>${imp}</li>`).join('');
+	const importsMore = imports.length > 10 ? `<li class="more">... and ${imports.length - 10} more</li>` : '';
+	
+	// Task 11.1: Format imported by list (max 10 items)
+	const importedBy = node.importedBy || [];
+	const importedByList = importedBy.slice(0, 10).map(imp => `<li>${imp}</li>`).join('');
+	const importedByMore = importedBy.length > 10 ? `<li class="more">... and ${importedBy.length - 10} more</li>` : '';
+	
+	// Task 11.1: Generate tooltip HTML (same format as SVG mode)
+	let html = `<div><strong>${node.relativePath || node.label}</strong></div>`;
+	html += `<div>Language: ${node.language}</div>`;
+	
+	// Imports section
+	if (imports.length > 0) {
+		html += `<div class="tooltip-section"><strong>Imports (${imports.length}):</strong><ul>${importsList}${importsMore}</ul></div>`;
+	} else {
+		html += `<div class="tooltip-section"><strong>Imports:</strong> None</div>`;
+	}
+	
+	// Imported by section
+	if (importedBy.length > 0) {
+		html += `<div class="tooltip-section"><strong>Imported by (${importedBy.length}):</strong><ul>${importedByList}${importedByMore}</ul></div>`;
+	} else {
+		html += `<div class="tooltip-section"><strong>Imported by:</strong> None</div>`;
+	}
+	
+	// Task 11.1: Set tooltip content and position
+	tooltip.style.left = x + 'px';
+	tooltip.style.top = y + 'px';
+	tooltip.innerHTML = html;
+	tooltip.classList.add('visible');
+}
+
+/**
+ * Task 11.2: Hide tooltip
+ */
+function hideTooltip() {
+	const tooltip = document.getElementById('tooltip');
+	if (tooltip) {
+		tooltip.classList.remove('visible');
 	}
 }
 

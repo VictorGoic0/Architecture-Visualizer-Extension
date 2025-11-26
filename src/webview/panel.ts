@@ -214,6 +214,7 @@ export class ArchitecturePanel {
 	</div>
 	<div id="message" class="message hidden"></div>
 	<canvas id="graphCanvas"></canvas>
+	<div id="tooltip" class="tooltip"></div>
 	<div class="controls">
 		<div class="zoom-controls">
 			<button id="zoom-out" class="zoom-btn" title="Zoom out (-)">−</button>
