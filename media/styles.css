@@ -13,8 +13,45 @@ body {
 	width: 100%;
 	height: 100vh;
 	position: relative;
+	background-color: #1e1e1e;
 }
 
+/* SVG container */
+#graph svg {
+	width: 100%;
+	height: 100%;
+	background-color: #1e1e1e;
+}
+
+/* Links/Edges */
+.links line {
+	stroke: #666;
+	stroke-opacity: 0.6;
+	stroke-width: 1.5;
+}
+
+/* Nodes */
+.nodes circle {
+	stroke: #fff;
+	stroke-width: 2;
+	cursor: pointer;
+	transition: stroke-width 0.2s, filter 0.2s;
+}
+
+.nodes circle:hover {
+	stroke-width: 3;
+	filter: brightness(1.2);
+}
+
+/* Labels */
+.labels text {
+	font-size: 12px;
+	fill: #ccc;
+	pointer-events: none;
+	text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.8);
+}
+
+/* Tooltip */
 .tooltip {
 	position: absolute;
 	background-color: rgba(0, 0, 0, 0.8);
@@ -26,9 +63,22 @@ body {
 	opacity: 0;
 	transition: opacity 0.2s;
 	z-index: 1000;
+	max-width: 300px;
+	box-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
 }
 
 .tooltip.visible {
 	opacity: 1;
+}
+
+.tooltip strong {
+	display: block;
+	margin-bottom: 4px;
+	color: #fff;
+}
+
+.tooltip div {
+	margin: 2px 0;
+	color: #ccc;
 }
 

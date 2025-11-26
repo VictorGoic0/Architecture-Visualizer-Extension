@@ -2,9 +2,22 @@ import * as vscode from 'vscode';
 import { scanWorkspace } from './scanner/workspaceScanner';
 import { buildGraph } from './graph/graphBuilder';
 import { ArchitecturePanel } from './webview/panel';
+import { FileWatcher, updateGraph } from './watcher/fileWatcher';
+
+let fileWatcher: FileWatcher | undefined;
 
 export function activate(context: vscode.ExtensionContext) {
 	console.log('Architecture Visualizer extension is now active');
+
+	// Initialize file watcher for auto-refresh
+	fileWatcher = new FileWatcher(updateGraph);
+	context.subscriptions.push({
+		dispose: () => {
+			if (fileWatcher) {
+				fileWatcher.dispose();
+			}
+		}
+	});
 
 	// Register show command
 	const showCommand = vscode.commands.registerCommand('architecture-visualizer.show', async () => {
@@ -75,5 +88,9 @@ export function activate(context: vscode.ExtensionContext) {
 	context.subscriptions.push(showCommand, refreshCommand);
 }
 
-export function deactivate() {}
+export function deactivate() {
+	if (fileWatcher) {
+		fileWatcher.dispose();
+	}
+}
 

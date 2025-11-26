@@ -1,6 +1,11 @@
 // VS Code API for sending messages back to extension
 const vscode = acquireVsCodeApi();
 
+// Global variables for the graph
+let svg, simulation, width, height;
+let nodes = [], links = [];
+let nodeElements, linkElements, labelElements;
+
 // Message listener for receiving graph data from extension
 window.addEventListener('message', event => {
 	const message = event.data;
@@ -14,23 +19,210 @@ window.addEventListener('message', event => {
 
 /**
  * Renders the dependency graph using D3.js
- * This is a placeholder - full implementation will be in Task 5
  * @param {Object} graphData - The dependency graph data
  */
 function renderGraph(graphData) {
 	console.log('Received graph data:', graphData);
 	console.log(`Nodes: ${graphData.nodes.length}, Edges: ${graphData.edges.length}`);
 	
-	// Placeholder: Just log for now, full D3.js implementation in Task 5
-	const container = d3.select('#graph');
-	container.html(`
-		<div style="padding: 20px; color: #ccc;">
-			<h2>Architecture Visualization</h2>
-			<p>Nodes: ${graphData.nodes.length}</p>
-			<p>Dependencies: ${graphData.edges.length}</p>
-			<p>Full D3.js visualization will be implemented in Task 5</p>
-		</div>
-	`);
+	// Clear previous graph
+	d3.select('#graph').selectAll('*').remove();
+	
+	// Set dimensions
+	width = window.innerWidth;
+	height = window.innerHeight;
+	
+	// Create SVG element
+	svg = d3.select('#graph')
+		.append('svg')
+		.attr('width', width)
+		.attr('height', height);
+	
+	// Create container group for zoom/pan
+	const container = svg.append('g').attr('class', 'container');
+	
+	// Prepare data
+	nodes = graphData.nodes.map(d => ({ ...d }));
+	
+	// Create node map for linking
+	const nodeMap = new Map(nodes.map(n => [n.id, n]));
+	
+	// Convert edges to links with node references
+	links = graphData.edges.map(d => ({
+		source: nodeMap.get(d.source),
+		target: nodeMap.get(d.target)
+	})).filter(d => d.source && d.target);
+	
+	// Create arrow markers for directed edges
+	svg.append('defs').append('marker')
+		.attr('id', 'arrowhead')
+		.attr('viewBox', '0 -5 10 10')
+		.attr('refX', 15)
+		.attr('refY', 0)
+		.attr('markerWidth', 6)
+		.attr('markerHeight', 6)
+		.attr('orient', 'auto')
+		.append('path')
+		.attr('d', 'M0,-5L10,0L0,5')
+		.attr('fill', '#666');
+	
+	// Create link group
+	const linkGroup = container.append('g').attr('class', 'links');
+	
+	// Create node group
+	const nodeGroup = container.append('g').attr('class', 'nodes');
+	
+	// Create label group
+	const labelGroup = container.append('g').attr('class', 'labels');
+	
+	// Initialize force simulation
+	simulation = d3.forceSimulation(nodes)
+		.force('link', d3.forceLink(links).id(d => d.id).distance(100))
+		.force('charge', d3.forceManyBody().strength(-300))
+		.force('center', d3.forceCenter(width / 2, height / 2))
+		.force('collision', d3.forceCollide().radius(20))
+		.on('tick', ticked);
+	
+	// Render links
+	linkElements = linkGroup.selectAll('line')
+		.data(links)
+		.enter()
+		.append('line')
+		.attr('stroke', '#666')
+		.attr('stroke-opacity', 0.6)
+		.attr('stroke-width', 1.5)
+		.attr('marker-end', 'url(#arrowhead)');
+	
+	// Render nodes
+	const nodeRadius = d3.scaleSqrt()
+		.domain([0, d3.max(nodes, d => d.inDegree)])
+		.range([4, 20]);
+	
+	nodeElements = nodeGroup.selectAll('circle')
+		.data(nodes)
+		.enter()
+		.append('circle')
+		.attr('r', d => nodeRadius(d.inDegree || 1))
+		.attr('fill', d => d.language === 'typescript' ? '#3178c6' : '#f7df1e')
+		.attr('stroke', '#fff')
+		.attr('stroke-width', 2)
+		.style('cursor', 'pointer')
+		.call(drag(simulation))
+		.on('click', function(event, d) {
+			event.stopPropagation();
+			openFile(d.id);
+		})
+		.on('mouseover', function(event, d) {
+			showTooltip(event, d);
+			d3.select(this).attr('stroke-width', 3);
+		})
+		.on('mouseout', function() {
+			hideTooltip();
+			d3.select(this).attr('stroke-width', 2);
+		});
+	
+	// Render labels
+	labelElements = labelGroup.selectAll('text')
+		.data(nodes)
+		.enter()
+		.append('text')
+		.text(d => d.label)
+		.attr('font-size', '12px')
+		.attr('fill', '#ccc')
+		.attr('dx', 12)
+		.attr('dy', 4)
+		.style('pointer-events', 'none');
+	
+	// Add zoom behavior
+	const zoom = d3.zoom()
+		.scaleExtent([0.1, 4])
+		.on('zoom', (event) => {
+			container.attr('transform', event.transform);
+		});
+	
+	svg.call(zoom);
+	
+	// Handle window resize
+	window.addEventListener('resize', () => {
+		width = window.innerWidth;
+		height = window.innerHeight;
+		svg.attr('width', width).attr('height', height);
+		simulation.force('center', d3.forceCenter(width / 2, height / 2));
+		simulation.alpha(0.3).restart();
+	});
+}
+
+/**
+ * Update positions on simulation tick
+ */
+function ticked() {
+	linkElements
+		.attr('x1', d => d.source.x)
+		.attr('y1', d => d.source.y)
+		.attr('x2', d => d.target.x)
+		.attr('y2', d => d.target.y);
+	
+	nodeElements
+		.attr('cx', d => d.x)
+		.attr('cy', d => d.y);
+	
+	labelElements
+		.attr('x', d => d.x)
+		.attr('y', d => d.y);
+}
+
+/**
+ * Drag behavior for nodes
+ */
+function drag(simulation) {
+	function dragstarted(event, d) {
+		if (!event.active) simulation.alphaTarget(0.3).restart();
+		d.fx = d.x;
+		d.fy = d.y;
+	}
+	
+	function dragged(event, d) {
+		d.fx = event.x;
+		d.fy = event.y;
+	}
+	
+	function dragended(event, d) {
+		if (!event.active) simulation.alphaTarget(0);
+		d.fx = null;
+		d.fy = null;
+	}
+	
+	return d3.drag()
+		.on('start', dragstarted)
+		.on('drag', dragged)
+		.on('end', dragended);
+}
+
+/**
+ * Shows tooltip with file information
+ */
+function showTooltip(event, d) {
+	const tooltip = d3.select('#tooltip');
+	const x = event.pageX + 10;
+	const y = event.pageY - 10;
+	
+	tooltip
+		.style('left', x + 'px')
+		.style('top', y + 'px')
+		.html(`
+			<div><strong>${d.relativePath || d.label}</strong></div>
+			<div>Dependencies: ${d.outDegree} imports</div>
+			<div>Imported by: ${d.inDegree} files</div>
+			<div>Language: ${d.language}</div>
+		`)
+		.classed('visible', true);
+}
+
+/**
+ * Hides tooltip
+ */
+function hideTooltip() {
+	d3.select('#tooltip').classed('visible', false);
 }
 
 /**
@@ -43,4 +235,3 @@ function openFile(filePath) {
 		filePath: filePath
 	});
 }
-

@@ -10,19 +10,20 @@
     "Other"
   ],
   "activationEvents": [
-    "onCommand:architecture-visualizer.show",
-    "onCommand:architecture-visualizer.refresh"
+    "*"
   ],
   "main": "./out/extension.js",
   "contributes": {
     "commands": [
       {
         "command": "architecture-visualizer.show",
-        "title": "Show Architecture Visualization"
+        "title": "Show Architecture Visualization",
+        "category": "Architecture Visualizer"
       },
       {
         "command": "architecture-visualizer.refresh",
-        "title": "Refresh Architecture Visualization"
+        "title": "Refresh Architecture Visualization",
+        "category": "Architecture Visualizer"
       }
     ],
     "configuration": {

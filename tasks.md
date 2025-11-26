@@ -94,90 +94,90 @@
 ## D3.js Visualization (Core Feature)
 
 ### Basic Setup
-- [ ] 5.1 Create `media/graph.js`
-- [ ] 5.2 Add message listener: `window.addEventListener('message', ...)`
-- [ ] 5.3 Parse message data and call `renderGraph(data)`
-- [ ] 5.4 Create SVG element with `d3.select('#graph').append('svg')`
-- [ ] 5.5 Set SVG dimensions to window size
+- [x] 5.1 Create `media/graph.js`
+- [x] 5.2 Add message listener: `window.addEventListener('message', ...)`
+- [x] 5.3 Parse message data and call `renderGraph(data)`
+- [x] 5.4 Create SVG element with `d3.select('#graph').append('svg')`
+- [x] 5.5 Set SVG dimensions to window size
 
 ### Force Simulation
-- [ ] 5.6 Initialize force simulation: `d3.forceSimulation(nodes)`
-- [ ] 5.7 Add link force: `d3.forceLink(edges).id(d => d.id).distance(100)`
-- [ ] 5.8 Add charge force: `d3.forceManyBody().strength(-300)`
-- [ ] 5.9 Add center force: `d3.forceCenter(width/2, height/2)`
-- [ ] 5.10 Add collision force: `d3.forceCollide(20)`
+- [x] 5.6 Initialize force simulation: `d3.forceSimulation(nodes)`
+- [x] 5.7 Add link force: `d3.forceLink(edges).id(d => d.id).distance(100)`
+- [x] 5.8 Add charge force: `d3.forceManyBody().strength(-300)`
+- [x] 5.9 Add center force: `d3.forceCenter(width/2, height/2)`
+- [x] 5.10 Add collision force: `d3.forceCollide(20)`
 
 ### Render Edges
-- [ ] 5.11 Create line group: `svg.append('g').attr('class', 'links')`
-- [ ] 5.12 Bind edge data: `selectAll('line').data(edges)`
-- [ ] 5.13 Append lines with basic styling (stroke color, width)
-- [ ] 5.14 Add arrow markers for directed edges
-- [ ] 5.15 Update line positions on simulation tick
+- [x] 5.11 Create line group: `svg.append('g').attr('class', 'links')`
+- [x] 5.12 Bind edge data: `selectAll('line').data(edges)`
+- [x] 5.13 Append lines with basic styling (stroke color, width)
+- [x] 5.14 Add arrow markers for directed edges
+- [x] 5.15 Update line positions on simulation tick
 
 ### Render Nodes
-- [ ] 5.16 Create node group: `svg.append('g').attr('class', 'nodes')`
-- [ ] 5.17 Bind node data: `selectAll('circle').data(nodes)`
-- [ ] 5.18 Append circles with radius based on importance
-- [ ] 5.19 Color nodes by language: JS = #f7df1e, TS = #3178c6
-- [ ] 5.20 Scale node size by inDegree (more important = bigger)
-- [ ] 5.21 Update node positions on simulation tick
+- [x] 5.16 Create node group: `svg.append('g').attr('class', 'nodes')`
+- [x] 5.17 Bind node data: `selectAll('circle').data(nodes)`
+- [x] 5.18 Append circles with radius based on importance
+- [x] 5.19 Color nodes by language: JS = #f7df1e, TS = #3178c6
+- [x] 5.20 Scale node size by inDegree (more important = bigger)
+- [x] 5.21 Update node positions on simulation tick
 
 ### Labels
-- [ ] 5.22 Create label group: `svg.append('g').attr('class', 'labels')`
-- [ ] 5.23 Bind node data: `selectAll('text').data(nodes)`
-- [ ] 5.24 Append text elements with node labels
-- [ ] 5.25 Position labels next to nodes (offset +12px)
-- [ ] 5.26 Update label positions on simulation tick
+- [x] 5.22 Create label group: `svg.append('g').attr('class', 'labels')`
+- [x] 5.23 Bind node data: `selectAll('text').data(nodes)`
+- [x] 5.24 Append text elements with node labels
+- [x] 5.25 Position labels next to nodes (offset +12px)
+- [x] 5.26 Update label positions on simulation tick
 
 ### Interactions - Drag
-- [ ] 5.27 Implement `dragstarted(event, d)`: fix node, restart simulation
-- [ ] 5.28 Implement `dragged(event, d)`: update node position
-- [ ] 5.29 Implement `dragended(event, d)`: unfix node if not pinned
-- [ ] 5.30 Apply drag behavior to nodes: `.call(d3.drag()...)`
+- [x] 5.27 Implement `dragstarted(event, d)`: fix node, restart simulation
+- [x] 5.28 Implement `dragged(event, d)`: update node position
+- [x] 5.29 Implement `dragended(event, d)`: unfix node if not pinned
+- [x] 5.30 Apply drag behavior to nodes: `.call(d3.drag()...)`
 
 ### Interactions - Zoom
-- [ ] 5.31 Create zoom behavior: `d3.zoom().scaleExtent([0.1, 4])`
-- [ ] 5.32 Apply zoom to SVG: transform entire graph group
-- [ ] 5.33 Handle zoom event: update transform on container group
-- [ ] 5.34 Add zoom controls (optional): buttons for zoom in/out/reset
+- [x] 5.31 Create zoom behavior: `d3.zoom().scaleExtent([0.1, 4])`
+- [x] 5.32 Apply zoom to SVG: transform entire graph group
+- [x] 5.33 Handle zoom event: update transform on container group
+- [x] 5.34 Add zoom controls (optional): buttons for zoom in/out/reset
 
 ### Interactions - Click & Hover
-- [ ] 5.35 Add click handler to nodes: send 'open-file' message to extension
-- [ ] 5.36 Create tooltip div in HTML (position: absolute, hidden by default)
-- [ ] 5.37 Add mouseover handler: show tooltip with file info
-- [ ] 5.38 Add mouseout handler: hide tooltip
-- [ ] 5.39 Format tooltip content: filename, dependencies, imported by count
+- [x] 5.35 Add click handler to nodes: send 'open-file' message to extension
+- [x] 5.36 Create tooltip div in HTML (position: absolute, hidden by default)
+- [x] 5.37 Add mouseover handler: show tooltip with file info
+- [x] 5.38 Add mouseout handler: hide tooltip
+- [x] 5.39 Format tooltip content: filename, dependencies, imported by count
 
 ### Styling
-- [ ] 5.40 Create `media/styles.css`
-- [ ] 5.41 Style SVG container: width 100%, height 100vh, background #1e1e1e
-- [ ] 5.42 Style links: stroke #666, opacity 0.6
-- [ ] 5.43 Style nodes: stroke #fff, stroke-width 2
-- [ ] 5.44 Style labels: font-size 12px, fill #ccc, pointer-events none
-- [ ] 5.45 Style tooltip: background rgba(0,0,0,0.8), padding, border-radius
-- [ ] 5.46 Add hover states: node brightness increase
+- [x] 5.40 Create `media/styles.css`
+- [x] 5.41 Style SVG container: width 100%, height 100vh, background #1e1e1e
+- [x] 5.42 Style links: stroke #666, opacity 0.6
+- [x] 5.43 Style nodes: stroke #fff, stroke-width 2
+- [x] 5.44 Style labels: font-size 12px, fill #ccc, pointer-events none
+- [x] 5.45 Style tooltip: background rgba(0,0,0,0.8), padding, border-radius
+- [x] 5.46 Add hover states: node brightness increase
 
 ---
 
 ## File Watcher & Auto-Refresh
 
 ### File Watcher Setup
-- [ ] 6.1 Create `src/watcher/fileWatcher.ts`
-- [ ] 6.2 Create watcher: `vscode.workspace.createFileSystemWatcher('**/*.{js,jsx,ts,tsx}')`
-- [ ] 6.3 Create debounce utility in `src/utils/debounce.ts`
-- [ ] 6.4 Implement debounce function with 500ms delay
+- [x] 6.1 Create `src/watcher/fileWatcher.ts`
+- [x] 6.2 Create watcher: `vscode.workspace.createFileSystemWatcher('**/*.{js,jsx,ts,tsx}')`
+- [x] 6.3 Create debounce utility in `src/utils/debounce.ts`
+- [x] 6.4 Implement debounce function with 500ms delay
 
 ### Event Handlers
-- [ ] 6.5 Add `onDidChange` handler: trigger debounced update
-- [ ] 6.6 Add `onDidCreate` handler: trigger debounced update
-- [ ] 6.7 Add `onDidDelete` handler: trigger debounced update
-- [ ] 6.8 Implement update function: rescan → rebuild graph → update webview
+- [x] 6.5 Add `onDidChange` handler: trigger debounced update
+- [x] 6.6 Add `onDidCreate` handler: trigger debounced update
+- [x] 6.7 Add `onDidDelete` handler: trigger debounced update
+- [x] 6.8 Implement update function: rescan → rebuild graph → update webview
 
 ### Integration
-- [ ] 6.9 Initialize watcher in extension activation
-- [ ] 6.10 Store watcher reference for disposal
-- [ ] 6.11 Dispose watcher on deactivation
-- [ ] 6.12 Test: Edit file, verify graph updates automatically
+- [x] 6.9 Initialize watcher in extension activation
+- [x] 6.10 Store watcher reference for disposal
+- [x] 6.11 Dispose watcher on deactivation
+- [x] 6.12 Test: Edit file, verify graph updates automatically
 
 ---
 
@@ -305,9 +305,11 @@
 - [x] `src/parser/pathResolver.ts` - Resolve paths
 - [x] `src/graph/graphBuilder.ts` - Build graph
 - [x] `src/webview/panel.ts` - Manage webview
+- [x] `src/watcher/fileWatcher.ts` - Watch changes
+- [x] `src/utils/debounce.ts` - Utility
 - [x] `media/graph.html` - Webview HTML
-- [x] `media/graph.js` - D3.js code (placeholder)
-- [x] `media/styles.css` - Styles
+- [x] `media/graph.js` - D3.js code (complete implementation)
+- [x] `media/styles.css` - Styles (complete styling)
 - [ ] `src/watcher/fileWatcher.ts` - Watch changes
 - [ ] `src/utils/debounce.ts` - Utility
 - [ ] `media/graph.html` - Webview HTML
