@@ -215,6 +215,16 @@ export class ArchitecturePanel {
 	<div id="message" class="message hidden"></div>
 	<canvas id="graphCanvas"></canvas>
 	<div id="tooltip" class="tooltip"></div>
+	<div id="compass" class="compass">
+		<svg width="40" height="40" viewBox="0 0 40 40">
+			<defs>
+				<marker id="arrowhead" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto">
+					<polygon points="0 0, 10 3, 0 6" fill="#4a9eff" />
+				</marker>
+			</defs>
+			<line id="compass-arrow" x1="20" y1="20" x2="20" y2="8" stroke="#4a9eff" stroke-width="2" marker-end="url(#arrowhead)" />
+		</svg>
+	</div>
 	<div class="controls">
 		<div class="zoom-controls">
 			<button id="zoom-out" class="zoom-btn" title="Zoom out (-)">−</button>

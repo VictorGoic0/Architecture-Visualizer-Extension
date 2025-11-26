@@ -317,3 +317,30 @@ body {
 	display: none;
 }
 
+/* Compass - Phase 5 */
+.compass {
+	position: absolute;
+	top: 16px;
+	left: 16px;
+	width: 40px;
+	height: 40px;
+	z-index: 1000;
+	pointer-events: none;
+	background-color: rgba(0, 0, 0, 0.6);
+	border: 1px solid #666;
+	border-radius: 50%;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	transition: opacity 0.2s;
+}
+
+.compass.hidden {
+	display: none;
+}
+
+.compass svg {
+	width: 100%;
+	height: 100%;
+}
+

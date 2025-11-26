@@ -27,6 +27,11 @@ let connectedNodes = new Set(); // Nodes connected to search matches
 let nodeSearchTerm = ''; // Current node search term
 let nodeSearchTimeout = null; // Debounce timeout for node search
 
+// Phase 5: Compass Feature
+let compassUpdateTimeout = null; // Debounce timeout for compass updates
+const COMPASS_UPDATE_DELAY = 150; // Update compass 150ms after zoom/pan stops
+const COMPASS_THRESHOLD = 50; // Hide compass if within 50px of center (in graph space)
+
 // Task 4.1.2: Get canvas element and 2D context
 canvas = document.getElementById('graphCanvas');
 if (!canvas) {
@@ -55,6 +60,8 @@ window.addEventListener('resize', () => {
 	}
 	// Task 12.3: Clear viewport cache on resize
 	cachedViewportBounds = null;
+	// Phase 5: Update compass on resize
+	updateCompass();
 });
 
 // Task 4.2.1: Listen for graph-update messages
@@ -232,8 +239,18 @@ function renderCanvasGraph(graphData) {
 			updateZoomDisplay();
 			// Task 12.2: Invalidate viewport cache when transform changes
 			cachedViewportBounds = null;
+			// Phase 5: Schedule compass update (debounced)
+			scheduleCompassUpdate();
 			// Redraw canvas (will be triggered by simulation tick)
 			drawCanvas();
+		})
+		.on('end', () => {
+			// Phase 5: Update compass when zoom/pan ends
+			updateCompass();
+		})
+		.on('end', () => {
+			// Phase 5: Update compass when zoom/pan ends
+			updateCompass();
 		});
 	
 	// Task 4.5.2: Attach zoom to canvas element
@@ -245,6 +262,9 @@ function renderCanvasGraph(graphData) {
 	currentZoom = 1.0;
 	transform = d3.zoomIdentity;
 	updateZoomDisplay();
+	
+	// Phase 5: Initialize compass
+	updateCompass();
 	
 	// Task 7.1: Add mousemove event listener to canvas element
 	if (canvas) {
@@ -959,5 +979,65 @@ function hideMessage() {
 	if (messageEl) {
 		messageEl.classList.add('hidden');
 	}
+}
+
+/**
+ * Phase 5: Schedule compass update (debounced)
+ */
+function scheduleCompassUpdate() {
+	// Clear existing timeout
+	if (compassUpdateTimeout) {
+		clearTimeout(compassUpdateTimeout);
+	}
+	
+	// Schedule update after delay
+	compassUpdateTimeout = setTimeout(() => {
+		updateCompass();
+	}, COMPASS_UPDATE_DELAY);
+}
+
+/**
+ * Phase 5: Update compass direction
+ */
+function updateCompass() {
+	if (!transform) return;
+	
+	const compass = document.getElementById('compass');
+	const compassArrow = document.getElementById('compass-arrow');
+	if (!compass || !compassArrow) return;
+	
+	// Graph center is always (width/2, height/2) in graph space (same as center force)
+	const graphCenterX = width / 2;
+	const graphCenterY = height / 2;
+	
+	// Get current viewport center in graph space
+	const viewportCenter = transform.invert([width / 2, height / 2]);
+	const viewportCenterX = viewportCenter[0];
+	const viewportCenterY = viewportCenter[1];
+	
+	// Calculate distance to graph center
+	const dx = graphCenterX - viewportCenterX;
+	const dy = graphCenterY - viewportCenterY;
+	const distance = Math.sqrt(dx * dx + dy * dy);
+	
+	// Hide compass if very close to center (within threshold)
+	if (distance < COMPASS_THRESHOLD) {
+		compass.classList.add('hidden');
+		return;
+	}
+	
+	// Show compass
+	compass.classList.remove('hidden');
+	
+	// Calculate angle from viewport center to graph center
+	// atan2(dy, dx) gives angle in radians from positive x-axis
+	// We want the arrow to point FROM viewport TO center
+	// SVG rotates clockwise, and 0° points right
+	// We want 0° to point up (north), so we need to adjust
+	// The arrow in SVG points up by default, so we rotate it to point in the direction of the center
+	const angle = Math.atan2(dy, dx) * (180 / Math.PI) + 90; // +90 to convert from "right=0°" to "up=0°"
+	
+	// Update arrow rotation
+	compassArrow.setAttribute('transform', `rotate(${angle} 20 20)`);
 }
 
