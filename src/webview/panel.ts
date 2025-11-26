@@ -135,6 +135,11 @@ export class ArchitecturePanel {
 	<div id="graph"></div>
 	<div id="tooltip" class="tooltip"></div>
 	<div class="controls">
+		<div class="search-container">
+			<input type="text" id="search-input" class="search-input" placeholder="Search files..." />
+			<button id="search-clear" class="search-clear" title="Clear search">×</button>
+			<span id="search-count" class="search-count"></span>
+		</div>
 		<button id="refresh-btn" class="refresh-btn" title="Refresh graph">⟳ Refresh</button>
 		<label class="toggle-label">
 			<input type="checkbox" id="size-toggle">

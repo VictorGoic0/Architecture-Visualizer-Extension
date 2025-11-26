@@ -90,7 +90,11 @@ None - core functionality working as expected
 
 ## Stretch Goals Status
 - [ ] Python support
-- [ ] Visual enhancements (filters, circular dep highlighting)
+- [x] **Node Sizing Toggle** - Switch between inDegree/outDegree sizing
+- [ ] Circular dependency highlighting
+- [ ] Search/highlight functionality
+- [ ] Enhanced tooltip with import lists
+- [ ] Zoom level indicator with keyboard shortcuts
 - [ ] Export functionality (PNG/SVG)
 
 ## Next Milestone

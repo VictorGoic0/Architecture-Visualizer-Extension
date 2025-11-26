@@ -57,6 +57,11 @@ File Watcher ← → WebView Panel ← → D3.js Visualization
 - **Role**: Render interactive graph
 - **Pattern**: D3.js force simulation
 - **Key Logic**: Force-directed layout, event handling
+- **Features**:
+  - Node sizing toggle: Switch between `inDegree` (imported by) and `outDegree` (dependencies)
+  - Default: Sizes by `inDegree` (toggle OFF)
+  - Smooth transitions when toggling
+  - Cached scales for both sizing modes
 
 ## Data Structures
 

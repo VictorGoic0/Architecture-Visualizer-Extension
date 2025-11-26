@@ -9,6 +9,11 @@ let sizeByDegree = false; // Toggle for node sizing mode (false = inDegree, true
 let inDegreeScale = null; // Scale for sizing by inDegree (imported by)
 let outDegreeScale = null; // Scale for sizing by outDegree (dependencies)
 let container = null; // Container group for zoom/pan
+let cycleNodes = new Set(); // Nodes in cycles
+let cycleLinks = new Set(); // Links in cycles (format: "sourceId->targetId")
+let searchTerm = ''; // Current search term
+let matchingNodeIds = new Set(); // Node IDs that match current search
+let connectedNodeIds = new Set(); // Node IDs connected to matching nodes
 
 // Message listener for receiving graph data from extension
 window.addEventListener('message', event => {
@@ -48,14 +53,47 @@ if (sizeToggle) {
 	});
 }
 
+// Initialize search input
+const searchInput = document.getElementById('search-input');
+const searchClear = document.getElementById('search-clear');
+const searchCount = document.getElementById('search-count');
+
+if (searchInput) {
+	// Debounce search input
+	let searchTimeout;
+	searchInput.addEventListener('input', (e) => {
+		clearTimeout(searchTimeout);
+		searchTimeout = setTimeout(() => {
+			searchTerm = e.target.value.trim().toLowerCase();
+			performSearch();
+		}, 300);
+	});
+	
+	// Clear button
+	if (searchClear) {
+		searchClear.addEventListener('click', () => {
+			searchInput.value = '';
+			searchTerm = '';
+			performSearch();
+			searchInput.focus();
+		});
+	}
+	
+	// Keyboard shortcut: Ctrl/Cmd + F to focus search
+	document.addEventListener('keydown', (e) => {
+		if ((e.ctrlKey || e.metaKey) && e.key === 'f') {
+			e.preventDefault();
+			searchInput.focus();
+			searchInput.select();
+		}
+	});
+}
+
 /**
  * Renders the dependency graph using D3.js
  * @param {Object} graphData - The dependency graph data
  */
 function renderGraph(graphData) {
-	console.log('Received graph data:', graphData);
-	console.log(`Nodes: ${graphData.nodes.length}, Edges: ${graphData.edges.length}`);
-	
 	// Handle empty graph
 	if (!graphData.nodes || graphData.nodes.length === 0) {
 		showMessage('No JavaScript/TypeScript files found in workspace');
@@ -70,6 +108,10 @@ function renderGraph(graphData) {
 	
 	// Clear previous graph
 	d3.select('#graph').selectAll('*').remove();
+	
+	// Clear cycle data
+	cycleNodes.clear();
+	cycleLinks.clear();
 	
 	// Set dimensions
 	width = window.innerWidth;
@@ -193,6 +235,14 @@ function renderGraph(graphData) {
 	
 	svg.call(zoom);
 	
+	// Start async cycle detection (non-blocking)
+	detectCircularDependenciesAsync(nodes, links);
+	
+	// Reapply search highlighting if search is active
+	if (searchTerm) {
+		performSearch();
+	}
+	
 	// Handle window resize
 	window.addEventListener('resize', () => {
 		width = window.innerWidth;
@@ -237,6 +287,230 @@ function updateNodeSizes() {
 				const radius = getNodeRadius(d, sizeByDegree);
 				return radius;
 			});
+	}
+}
+
+/**
+ * Detects circular dependencies asynchronously (non-blocking)
+ * Uses DFS to find cycles and tracks actual cycle paths (Option B)
+ * @param {Array} nodes - Array of node objects
+ * @param {Array} links - Array of link objects with source and target
+ */
+async function detectCircularDependenciesAsync(nodes, links) {
+	// Clear previous cycle data
+	cycleNodes.clear();
+	cycleLinks.clear();
+	
+	// Build adjacency list
+	const adjList = new Map();
+	const nodeMap = new Map(nodes.map(n => [n.id, n]));
+	
+	for (const link of links) {
+		const sourceId = typeof link.source === 'object' ? link.source.id : link.source;
+		const targetId = typeof link.target === 'object' ? link.target.id : link.target;
+		
+		if (!adjList.has(sourceId)) {
+			adjList.set(sourceId, []);
+		}
+		adjList.get(sourceId).push(targetId);
+	}
+	
+	// Helper to yield control back to browser
+	const yieldToBrowser = () => new Promise(resolve => setTimeout(resolve, 0));
+	
+	// DFS to find cycles (Option B - track actual cycle paths)
+	const visited = new Set();
+	const recStack = new Set();
+	const path = [];
+	const cycles = []; // Array of cycles, each cycle is an array of node IDs
+	
+	async function dfs(nodeId, parentId) {
+		// Yield periodically to not block rendering
+		if (visited.size % 50 === 0) {
+			await yieldToBrowser();
+		}
+		
+		visited.add(nodeId);
+		recStack.add(nodeId);
+		path.push(nodeId);
+		
+		const neighbors = adjList.get(nodeId) || [];
+		
+		for (const neighborId of neighbors) {
+			if (!visited.has(neighborId)) {
+				await dfs(neighborId, nodeId);
+			} else if (recStack.has(neighborId)) {
+				// Found a cycle! Extract the cycle path
+				const cycleStart = path.indexOf(neighborId);
+				if (cycleStart !== -1) {
+					const cycle = path.slice(cycleStart).concat([neighborId]);
+					cycles.push(cycle);
+				}
+			}
+		}
+		
+		recStack.delete(nodeId);
+		path.pop();
+	}
+	
+	// Run DFS for all nodes
+	for (const node of nodes) {
+		if (!visited.has(node.id)) {
+			await dfs(node.id, null);
+		}
+	}
+	
+	// Process cycles to extract nodes and edges (Option B - only actual cycle edges)
+	// Use Set to deduplicate cycles (same cycle might be found from different starting points)
+	const seenCycles = new Set();
+	
+	for (const cycle of cycles) {
+		// Create a normalized key by sorting and joining (excluding duplicate last node)
+		const uniqueNodes = [...new Set(cycle.slice(0, -1))].sort();
+		const cycleKey = uniqueNodes.join('|');
+		
+		if (!seenCycles.has(cycleKey)) {
+			seenCycles.add(cycleKey);
+			
+			// Add all unique nodes in cycle (excluding the duplicate last node)
+			for (let i = 0; i < cycle.length - 1; i++) {
+				cycleNodes.add(cycle[i]);
+			}
+			
+			// Add only edges that are part of the cycle path
+			for (let i = 0; i < cycle.length - 1; i++) {
+				const sourceId = cycle[i];
+				const targetId = cycle[i + 1];
+				cycleLinks.add(`${sourceId}->${targetId}`);
+			}
+		}
+	}
+	
+	// Apply highlighting after detection completes
+	applyCycleHighlighting();
+}
+
+/**
+ * Applies cycle highlighting classes to nodes and edges
+ */
+function applyCycleHighlighting() {
+	if (!nodeElements || !linkElements) return;
+	
+	// Update nodes
+	nodeElements.classed('cycle', d => cycleNodes.has(d.id));
+	
+	// Update links (Option B - only edges in actual cycle paths)
+	linkElements.classed('cycle', d => {
+		const sourceId = typeof d.source === 'object' ? d.source.id : d.source;
+		const targetId = typeof d.target === 'object' ? d.target.id : d.target;
+		return cycleLinks.has(`${sourceId}->${targetId}`);
+	});
+}
+
+/**
+ * Performs search and highlights matching nodes
+ */
+function performSearch() {
+	if (!nodes.length) return;
+	
+	matchingNodeIds.clear();
+	connectedNodeIds.clear();
+	
+	if (searchTerm) {
+		// Find matching nodes (case-insensitive, partial match)
+		for (const node of nodes) {
+			const labelMatch = node.label.toLowerCase().includes(searchTerm);
+			const pathMatch = node.relativePath.toLowerCase().includes(searchTerm);
+			const idMatch = node.id.toLowerCase().includes(searchTerm);
+			
+			if (labelMatch || pathMatch || idMatch) {
+				matchingNodeIds.add(node.id);
+			}
+		}
+		
+		// Find nodes connected to matching nodes
+		for (const link of links) {
+			const sourceId = typeof link.source === 'object' ? link.source.id : link.source;
+			const targetId = typeof link.target === 'object' ? link.target.id : link.target;
+			
+			if (matchingNodeIds.has(sourceId)) {
+				connectedNodeIds.add(targetId);
+			}
+			if (matchingNodeIds.has(targetId)) {
+				connectedNodeIds.add(sourceId);
+			}
+		}
+	}
+	
+	// Update match count
+	if (searchCount) {
+		if (searchTerm && matchingNodeIds.size > 0) {
+			searchCount.textContent = `${matchingNodeIds.size} match${matchingNodeIds.size !== 1 ? 'es' : ''}`;
+			searchCount.classList.remove('hidden');
+		} else if (searchTerm) {
+			searchCount.textContent = 'No matches';
+			searchCount.classList.remove('hidden');
+		} else {
+			searchCount.textContent = '';
+			searchCount.classList.add('hidden');
+		}
+	}
+	
+	// Show/hide clear button
+	if (searchClear) {
+		if (searchTerm) {
+			searchClear.classList.remove('hidden');
+		} else {
+			searchClear.classList.add('hidden');
+		}
+	}
+	
+	// Apply highlighting
+	applySearchHighlighting();
+}
+
+/**
+ * Applies search highlighting to nodes and edges
+ */
+function applySearchHighlighting() {
+	if (!nodeElements || !linkElements) return;
+	
+	if (searchTerm) {
+		// Highlight matching nodes and keep connected nodes at regular opacity
+		nodeElements
+			.classed('search-match', d => matchingNodeIds.has(d.id))
+			.style('opacity', d => {
+				if (matchingNodeIds.has(d.id)) {
+					return 1; // Matching nodes: full opacity
+				} else if (connectedNodeIds.has(d.id)) {
+					return 1; // Connected nodes: full opacity
+				} else {
+					return 0.3; // Other nodes: dimmed
+				}
+			});
+		
+		// Keep edges connected to matching nodes at regular opacity
+		linkElements.style('opacity', d => {
+			const sourceId = typeof d.source === 'object' ? d.source.id : d.source;
+			const targetId = typeof d.target === 'object' ? d.target.id : d.target;
+			const sourceMatches = matchingNodeIds.has(sourceId);
+			const targetMatches = matchingNodeIds.has(targetId);
+			const sourceConnected = connectedNodeIds.has(sourceId);
+			const targetConnected = connectedNodeIds.has(targetId);
+			
+			// If either endpoint matches or is connected to a match, keep at regular opacity
+			if (sourceMatches || targetMatches || sourceConnected || targetConnected) {
+				return 0.6; // Regular opacity for edges
+			} else {
+				return 0.2; // Dimmed for other edges
+			}
+		});
+	} else {
+		// Reset all highlighting
+		nodeElements
+			.classed('search-match', false)
+			.style('opacity', 1);
+		linkElements.style('opacity', 0.6);
 	}
 }
 

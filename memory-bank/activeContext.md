@@ -1,13 +1,15 @@
 # Active Context: Architecture Visualizer
 
 ## Current Status
-**Phase**: MVP COMPLETE - All tasks finished ahead of schedule
+**Phase**: MVP COMPLETE + Demo Enhancements In Progress
 
 ## Current Work Focus
-Project complete! Ready for:
-- Large codebase testing (user will test next)
-- Git commits and GitHub publishing (when ready)
-- Optional enhancements/stretch goals
+Working on demo enhancements from tasks-2.md:
+- ✅ Task 1: Node Sizing Toggle - COMPLETE
+  - Toggle switches between inDegree (imported by) and outDegree (dependencies) sizing
+  - Default: OFF (sizes by inDegree)
+  - Smooth transitions when toggling
+- Next: Task 2 (Circular Dependency Highlighting), Task 3 (Search/Highlight), Task 4 (Polish Tooltip), Task 5 (Zoom Level Indicator)
 
 ## Recent Changes
 - ✅ Extension scaffolded (package.json, tsconfig.json, folder structure)
@@ -28,6 +30,7 @@ Project complete! Ready for:
 - ✅ Git repository initialized
 - ✅ All code compiles successfully
 - ✅ Extension fully tested on small/medium repos (user verified)
+- ✅ **Node Sizing Toggle** - Toggle to switch between inDegree and outDegree sizing (default: inDegree)
 - Node.js v22.20.0 confirmed and working
 
 ## Next Steps (Optional)

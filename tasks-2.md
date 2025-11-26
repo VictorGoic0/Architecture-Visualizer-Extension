@@ -1,7 +1,7 @@
 # Architecture Visualizer - Demo Enhancement Tasks
 
-## Task 1: Node Sizing Toggle (20 min)
-**Goal**: Add toggle to switch between inDegree-based sizing and uniform sizing
+## Task 1: Node Sizing Toggle (20 min) ✅ COMPLETE
+**Goal**: Add toggle to switch between inDegree-based sizing and outDegree-based sizing
 
 ### Implementation Steps
 1. **Add toggle UI** (`media/graph.html`)
@@ -28,10 +28,12 @@
 - `media/styles.css` - Style toggle control
 
 ### Acceptance Criteria
-- ✅ Toggle switches between dynamic and uniform node sizing
+- ✅ Toggle switches between inDegree (imported by) and outDegree (dependencies) node sizing
 - ✅ Nodes update size immediately when toggled
 - ✅ Toggle state persists during graph updates
 - ✅ UI is intuitive and clearly labeled
+- ✅ Toggle is OFF by default (sizes by inDegree)
+- ✅ Smooth transitions when toggling
 
 ---
 
@@ -43,6 +45,8 @@
    - Add function `detectCircularDependencies(nodes, links)`:
      - Use DFS to find strongly connected components (SCCs)
      - For each SCC with size > 1, mark all nodes and edges as part of a cycle
+     - **IMPORTANT**: Run detection asynchronously (non-blocking) - use async/await with setTimeout chunks
+     - **IMPORTANT**: Render graph first, then update with cycle highlighting when detection completes
    - Store cycle information: `let cycleNodes = new Set()`, `let cycleLinks = new Set()`
 
 2. **Visual highlighting**
@@ -51,13 +55,15 @@
    - Apply classes during rendering:
      - Nodes: add `cycle` class if node.id in cycleNodes
      - Links: add `cycle` class if link is in cycleLinks
+   - **IMPORTANT**: Use Option B - only highlight edges that are part of the actual cycle path (not all edges between cycle nodes)
 
 3. **Algorithm** (DFS-based cycle detection)
    ```javascript
-   function detectCycles(nodes, links) {
+   async function detectCycles(nodes, links) {
      // Build adjacency list
-     // Run DFS to find cycles
-     // Return Set of node IDs and Set of link indices in cycles
+     // Run DFS to find cycles (with async chunks to not block)
+     // Track actual cycle paths, not just cycle nodes
+     // Return Set of node IDs and Set of link identifiers (source->target) in cycles
    }
    ```
 
