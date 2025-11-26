@@ -46,48 +46,48 @@
 ## Graph Builder
 
 ### Data Structures
-- [ ] 3.1 Create `src/graph/graphBuilder.ts`
-- [ ] 3.2 Define `GraphNode` interface (id, label, relativePath, language, inDegree, outDegree)
-- [ ] 3.3 Define `GraphEdge` interface (source, target)
-- [ ] 3.4 Define `DependencyGraph` interface (nodes, edges, metadata)
+- [x] 3.1 Create `src/graph/graphBuilder.ts`
+- [x] 3.2 Define `GraphNode` interface (id, label, relativePath, language, inDegree, outDegree)
+- [x] 3.3 Define `GraphEdge` interface (source, target)
+- [x] 3.4 Define `DependencyGraph` interface (nodes, edges, metadata)
 
 ### Build Algorithm
-- [ ] 3.5 Implement `buildGraph(files: FileNode[]): Promise<DependencyGraph>`
-- [ ] 3.6 Create node for each file with initial degrees = 0
-- [ ] 3.7 Create Map for fast node lookup by file path
-- [ ] 3.8 For each file: read content with `vscode.workspace.fs.readFile`
-- [ ] 3.9 For each file: parse imports using `parseImports`
-- [ ] 3.10 For each import: resolve path using `resolveImportPath`
-- [ ] 3.11 If resolved path exists in graph: create edge, increment degrees
-- [ ] 3.12 Add metadata: totalFiles, totalDependencies, timestamp
-- [ ] 3.13 Test graph builder: Log node/edge counts
+- [x] 3.5 Implement `buildGraph(files: FileNode[]): Promise<DependencyGraph>`
+- [x] 3.6 Create node for each file with initial degrees = 0
+- [x] 3.7 Create Map for fast node lookup by file path
+- [x] 3.8 For each file: read content with `vscode.workspace.fs.readFile`
+- [x] 3.9 For each file: parse imports using `parseImports`
+- [x] 3.10 For each import: resolve path using `resolveImportPath`
+- [x] 3.11 If resolved path exists in graph: create edge, increment degrees
+- [x] 3.12 Add metadata: totalFiles, totalDependencies, timestamp
+- [x] 3.13 Test graph builder: Log node/edge counts
 
 ---
 
 ## WebView Panel Setup
 
 ### Panel Creation
-- [ ] 4.1 Create `src/webview/panel.ts`
-- [ ] 4.2 Create `ArchitecturePanel` class with static `createOrShow` method
-- [ ] 4.3 Implement `vscode.window.createWebviewPanel` with type 'architectureView'
-- [ ] 4.4 Set webview options: `enableScripts: true`, `localResourceRoots`
-- [ ] 4.5 Store panel instance to prevent duplicates (singleton pattern)
-- [ ] 4.6 Handle panel disposal and cleanup
+- [x] 4.1 Create `src/webview/panel.ts`
+- [x] 4.2 Create `ArchitecturePanel` class with static `createOrShow` method
+- [x] 4.3 Implement `vscode.window.createWebviewPanel` with type 'architectureView'
+- [x] 4.4 Set webview options: `enableScripts: true`, `localResourceRoots`
+- [x] 4.5 Store panel instance to prevent duplicates (singleton pattern)
+- [x] 4.6 Handle panel disposal and cleanup
 
 ### HTML Content
-- [ ] 4.7 Create `media/graph.html` with basic structure
-- [ ] 4.8 Add D3.js v7 from CDN: `https://d3js.org/d3.v7.min.js`
-- [ ] 4.9 Add `<div id="graph"></div>` container
-- [ ] 4.10 Add `<script>` tag for graph.js
-- [ ] 4.11 Implement `getWebviewContent()` method to load HTML
-- [ ] 4.12 Convert local file URIs to webview URIs for scripts
+- [x] 4.7 Create `media/graph.html` with basic structure
+- [x] 4.8 Add D3.js v7 from CDN: `https://d3js.org/d3.v7.min.js`
+- [x] 4.9 Add `<div id="graph"></div>` container
+- [x] 4.10 Add `<script>` tag for graph.js
+- [x] 4.11 Implement `getWebviewContent()` method to load HTML
+- [x] 4.12 Convert local file URIs to webview URIs for scripts
 
 ### Messaging
-- [ ] 4.13 Implement message posting from extension to webview
-- [ ] 4.14 Send graph data: `panel.webview.postMessage({ type: 'graph-update', data: graph })`
-- [ ] 4.15 Listen for messages from webview: `panel.webview.onDidReceiveMessage`
-- [ ] 4.16 Handle 'open-file' message: open document in editor
-- [ ] 4.17 Test panel: Verify it opens and receives data
+- [x] 4.13 Implement message posting from extension to webview
+- [x] 4.14 Send graph data: `panel.webview.postMessage({ type: 'graph-update', data: graph })`
+- [x] 4.15 Listen for messages from webview: `panel.webview.onDidReceiveMessage`
+- [x] 4.16 Handle 'open-file' message: open document in editor
+- [x] 4.17 Test panel: Verify it opens and receives data
 
 ---
 
@@ -303,8 +303,11 @@
 - [x] `src/scanner/workspaceScanner.ts` - Find files
 - [x] `src/parser/importParser.ts` - Parse imports
 - [x] `src/parser/pathResolver.ts` - Resolve paths
-- [ ] `src/graph/graphBuilder.ts` - Build graph
-- [ ] `src/webview/panel.ts` - Manage webview
+- [x] `src/graph/graphBuilder.ts` - Build graph
+- [x] `src/webview/panel.ts` - Manage webview
+- [x] `media/graph.html` - Webview HTML
+- [x] `media/graph.js` - D3.js code (placeholder)
+- [x] `media/styles.css` - Styles
 - [ ] `src/watcher/fileWatcher.ts` - Watch changes
 - [ ] `src/utils/debounce.ts` - Utility
 - [ ] `media/graph.html` - Webview HTML
