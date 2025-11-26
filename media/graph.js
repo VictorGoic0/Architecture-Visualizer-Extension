@@ -728,11 +728,11 @@ function showTooltip(event, d) {
 	let html = `<div><strong>${d.relativePath || d.label}</strong></div>`;
 	html += `<div>Language: ${d.language}</div>`;
 	
-	// Imports section
+	// Dependencies section (what this file imports)
 	if (imports.length > 0) {
-		html += `<div class="tooltip-section"><strong>Imports (${imports.length}):</strong><ul>${importsList}${importsMore}</ul></div>`;
+		html += `<div class="tooltip-section"><strong>Dependencies (${imports.length}):</strong><ul>${importsList}${importsMore}</ul></div>`;
 	} else {
-		html += `<div class="tooltip-section"><strong>Imports:</strong> None</div>`;
+		html += `<div class="tooltip-section"><strong>Dependencies:</strong> None</div>`;
 	}
 	
 	// Imported by section

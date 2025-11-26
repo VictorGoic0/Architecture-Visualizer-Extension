@@ -222,6 +222,10 @@ export class ArchitecturePanel {
 			<button id="zoom-in" class="zoom-btn" title="Zoom in (+)">+</button>
 			<button id="zoom-reset" class="zoom-btn" title="Reset zoom (0)">Reset</button>
 		</div>
+		<label class="toggle-label">
+			<input type="checkbox" id="size-toggle">
+			<span>Size by Dependencies</span>
+		</label>
 		<button id="refresh-btn" class="refresh-btn" title="Refresh graph">⟳ Refresh</button>
 	</div>
 	<script src="${scriptPath}"></script>

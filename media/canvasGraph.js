@@ -79,6 +79,19 @@ if (refreshBtn) {
 	});
 }
 
+// Initialize size toggle
+const sizeToggle = document.getElementById('size-toggle');
+if (sizeToggle) {
+	// Initialize state from checkbox (default: unchecked = false = inDegree)
+	sizeByDegree = sizeToggle.checked;
+	
+	sizeToggle.addEventListener('change', (e) => {
+		sizeByDegree = e.target.checked;
+		// Redraw canvas with new node sizes
+		drawCanvas();
+	});
+}
+
 // Initialize zoom controls
 const zoomInBtn = document.getElementById('zoom-in');
 const zoomOutBtn = document.getElementById('zoom-out');
@@ -562,11 +575,11 @@ function showTooltip(pageX, pageY, node) {
 	let html = `<div><strong>${node.relativePath || node.label}</strong></div>`;
 	html += `<div>Language: ${node.language}</div>`;
 	
-	// Imports section
+	// Dependencies section (what this file imports)
 	if (imports.length > 0) {
-		html += `<div class="tooltip-section"><strong>Imports (${imports.length}):</strong><ul>${importsList}${importsMore}</ul></div>`;
+		html += `<div class="tooltip-section"><strong>Dependencies (${imports.length}):</strong><ul>${importsList}${importsMore}</ul></div>`;
 	} else {
-		html += `<div class="tooltip-section"><strong>Imports:</strong> None</div>`;
+		html += `<div class="tooltip-section"><strong>Dependencies:</strong> None</div>`;
 	}
 	
 	// Imported by section

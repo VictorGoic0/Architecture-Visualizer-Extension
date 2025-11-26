@@ -280,6 +280,40 @@ This document breaks down the implementation of Canvas rendering mode for large 
 - [ ] 13.9. Test early exit works (stops checking after finding match)
 - [ ] 13.10. Test tooltip works at different zoom levels
 - [ ] 13.11. Test tooltip works after panning
+- [ ] 13.12. Test click to open file works
+- [ ] 13.13. Test node sizing toggle works (inDegree vs outDegree)
+- [ ] 13.14. Test node sizing toggle performance (should be instant)
+
+---
+
+## Phase 3: Additional Canvas Features
+
+### 14. Click to Open File
+
+- [x] 14.1. Add click event listener to canvas element
+- [x] 14.2. Create `handleCanvasClick()` function:
+  - Get mouse coordinates relative to canvas
+  - Reuse `findNodeUnderCursor()` for hit testing
+  - If node found, call `openFile(node.id)`
+- [x] 14.3. Create `openFile()` function:
+  - Send message to VS Code: `{ type: 'open-file', filePath: filePath }`
+  - Same behavior as SVG mode
+
+### 15. Node Sizing Toggle
+
+- [x] 15.1. Add size toggle checkbox to Canvas HTML (in panel.ts)
+- [x] 15.2. Add toggle label styles to canvasStyles.css
+- [x] 15.3. Initialize size toggle in canvasGraph.js:
+  - Get checkbox element
+  - Initialize `sizeByDegree` from checkbox state
+  - Add change event listener
+- [x] 15.4. Update canvas on toggle:
+  - Change `sizeByDegree` variable
+  - Call `drawCanvas()` to redraw with new sizes
+- [x] 15.5. Verify performance:
+  - Toggle should be instant (just boolean change + redraw)
+  - No additional calculations needed (scales already exist)
+  - Redraw happens on next frame (same as simulation tick)
 
 ---
 

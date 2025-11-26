@@ -147,6 +147,40 @@ body {
 	text-align: center;
 }
 
+/* Toggle label */
+.toggle-label {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	background-color: rgba(0, 0, 0, 0.6);
+	border: 1px solid #666;
+	padding: 8px 12px;
+	border-radius: 4px;
+	cursor: pointer;
+	font-size: 12px;
+	color: #ccc;
+	transition: background-color 0.2s, border-color 0.2s;
+	white-space: nowrap;
+	user-select: none;
+}
+
+.toggle-label:hover {
+	background-color: rgba(0, 0, 0, 0.8);
+	border-color: #999;
+	color: #fff;
+}
+
+.toggle-label input[type="checkbox"] {
+	margin: 0;
+	cursor: pointer;
+	width: 16px;
+	height: 16px;
+}
+
+.toggle-label span {
+	cursor: pointer;
+}
+
 /* Tooltip - Task 6.2 */
 .tooltip {
 	position: absolute;
