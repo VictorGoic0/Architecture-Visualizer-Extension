@@ -5,6 +5,10 @@ const vscode = acquireVsCodeApi();
 let svg, simulation, width, height;
 let nodes = [], links = [];
 let nodeElements, linkElements, labelElements;
+let sizeByDegree = false; // Toggle for node sizing mode (false = inDegree, true = outDegree)
+let inDegreeScale = null; // Scale for sizing by inDegree (imported by)
+let outDegreeScale = null; // Scale for sizing by outDegree (dependencies)
+let container = null; // Container group for zoom/pan
 
 // Message listener for receiving graph data from extension
 window.addEventListener('message', event => {
@@ -29,6 +33,18 @@ if (refreshBtn) {
 	refreshBtn.addEventListener('click', () => {
 		showLoading();
 		vscode.postMessage({ type: 'refresh' });
+	});
+}
+
+// Initialize size toggle
+const sizeToggle = document.getElementById('size-toggle');
+if (sizeToggle) {
+	// Initialize state from checkbox (default: unchecked = false = inDegree)
+	sizeByDegree = sizeToggle.checked;
+	
+	sizeToggle.addEventListener('change', (e) => {
+		sizeByDegree = e.target.checked;
+		updateNodeSizes();
 	});
 }
 
@@ -66,7 +82,7 @@ function renderGraph(graphData) {
 		.attr('height', height);
 	
 	// Create container group for zoom/pan
-	const container = svg.append('g').attr('class', 'container');
+	container = svg.append('g').attr('class', 'container');
 	
 	// Prepare data
 	nodes = graphData.nodes.map(d => ({ ...d }));
@@ -120,16 +136,24 @@ function renderGraph(graphData) {
 		.attr('stroke-width', 1.5)
 		.attr('marker-end', 'url(#arrowhead)');
 	
-	// Render nodes
-	const nodeRadius = d3.scaleSqrt()
-		.domain([0, d3.max(nodes, d => d.inDegree)])
+	// Create and cache node radius scales for both inDegree and outDegree
+	const maxInDegree = d3.max(nodes, d => d.inDegree) || 1;
+	const maxOutDegree = d3.max(nodes, d => d.outDegree) || 1;
+	
+	inDegreeScale = d3.scaleSqrt()
+		.domain([0, maxInDegree])
 		.range([4, 20]);
 	
+	outDegreeScale = d3.scaleSqrt()
+		.domain([0, maxOutDegree])
+		.range([4, 20]);
+	
+	// Render nodes
 	nodeElements = nodeGroup.selectAll('circle')
 		.data(nodes)
 		.enter()
 		.append('circle')
-		.attr('r', d => nodeRadius(d.inDegree || 1))
+		.attr('r', d => getNodeRadius(d, sizeByDegree))
 		.attr('fill', d => d.language === 'typescript' ? '#3178c6' : '#f7df1e')
 		.attr('stroke', '#fff')
 		.attr('stroke-width', 2)
@@ -177,6 +201,43 @@ function renderGraph(graphData) {
 		simulation.force('center', d3.forceCenter(width / 2, height / 2));
 		simulation.alpha(0.3).restart();
 	});
+}
+
+/**
+ * Calculates node radius based on sizing mode
+ * @param {Object} node - The node data
+ * @param {boolean} sizeByDegree - false = inDegree (imported by), true = outDegree (dependencies)
+ * @returns {number} The radius for the node
+ */
+function getNodeRadius(node, sizeByDegree) {
+	if (sizeByDegree && outDegreeScale) {
+		// Size by outDegree (how many files this imports - dependencies)
+		return outDegreeScale(node.outDegree || 0);
+	} else if (!sizeByDegree && inDegreeScale) {
+		// Size by inDegree (how many files import this - imported by)
+		return inDegreeScale(node.inDegree || 0);
+	} else {
+		// Fallback uniform sizing
+		return 8;
+	}
+}
+
+/**
+ * Updates node sizes when toggle changes
+ */
+function updateNodeSizes() {
+	if (container && nodes.length > 0) {
+		// Reselect all node circles to ensure we get all nodes
+		const allNodes = container.selectAll('.nodes circle');
+		allNodes
+			.data(nodes) // Rebind data to ensure we have the latest
+			.transition()
+			.duration(200)
+			.attr('r', function(d) {
+				const radius = getNodeRadius(d, sizeByDegree);
+				return radius;
+			});
+	}
 }
 
 /**
