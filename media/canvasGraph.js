@@ -733,12 +733,25 @@ function performNodeSearch() {
 	connectedNodes.clear();
 	
 	if (nodeSearchTerm) {
+		// Separate exact matches from contains matches for prioritization
+		const exactMatches = [];
+		const containsMatches = [];
+		
 		// Find matching nodes (case-insensitive)
 		nodes.forEach(node => {
 			const label = (node.label || '').toLowerCase();
 			const path = (node.relativePath || '').toLowerCase();
 			
-			if (label.includes(nodeSearchTerm) || path.includes(nodeSearchTerm)) {
+			// Check for exact matches first (filename or path)
+			const isExactMatch = label === nodeSearchTerm || path === nodeSearchTerm;
+			// Check for contains matches
+			const isContainsMatch = label.includes(nodeSearchTerm) || path.includes(nodeSearchTerm);
+			
+			if (isExactMatch) {
+				exactMatches.push(node);
+				nodeSearchMatches.add(node);
+			} else if (isContainsMatch) {
+				containsMatches.push(node);
 				nodeSearchMatches.add(node);
 			}
 		});
@@ -771,15 +784,17 @@ function performNodeSearch() {
 			}
 		}
 		
-		// Pan to first matching node (wait for node to be positioned if needed)
-		if (nodeSearchMatches.size > 0) {
-			const firstMatch = Array.from(nodeSearchMatches)[0];
+		// Pan to best matching node (prioritize exact matches)
+		// Use first exact match if available, otherwise first contains match
+		const bestMatch = exactMatches.length > 0 ? exactMatches[0] : (containsMatches.length > 0 ? containsMatches[0] : null);
+		
+		if (bestMatch) {
 			// Wait a bit for simulation to position the node if it hasn't been positioned yet
-			if (firstMatch.x === undefined || firstMatch.y === undefined) {
+			if (bestMatch.x === undefined || bestMatch.y === undefined) {
 				// Wait for next simulation tick
-				setTimeout(() => panToNode(firstMatch), 100);
+				setTimeout(() => panToNode(bestMatch), 100);
 			} else {
-				panToNode(firstMatch);
+				panToNode(bestMatch);
 			}
 		}
 	} else {
