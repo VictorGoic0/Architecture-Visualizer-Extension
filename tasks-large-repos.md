@@ -406,41 +406,41 @@ This document breaks down the implementation of Canvas rendering mode for large 
 
 **Goal**: Track nodes clicked/opened by user, maintain unique stack (latest on top), display counter and history.
 
-- [ ] 19.1. Add nodes traveled tracking state:
+- [x] 19.1. Add nodes traveled tracking state:
   - `let nodesTraveled = []` - Array to store traveled nodes (latest first)
   - Each entry: `{ nodeId: string, label: string, relativePath: string, timestamp: number }`
   - Use Set to track unique node IDs for deduplication
-- [ ] 19.2. Update `handleCanvasClick()` to track node clicks:
+- [x] 19.2. Update `handleCanvasClick()` to track node clicks:
   - When node is clicked and file is opened, add to `nodesTraveled` array
   - If node already exists in stack, remove old entry first (maintain uniqueness)
   - Add new entry to beginning of array (latest on top)
   - Update counter display
-- [ ] 19.3. Add UI for nodes traveled counter:
+- [x] 19.3. Add UI for nodes traveled counter:
   - Add to controls area (below search bar)
   - Display: "Nodes traveled: X" (where X is count)
   - Style consistent with other controls
-- [ ] 19.4. Add "View nodes traveled" button:
+- [x] 19.4. Add "View nodes traveled" button:
   - Place below counter
   - Opens/closes slideout panel
   - Toggle functionality
-- [ ] 19.5. Create slideout panel:
+- [x] 19.5. Create slideout panel:
   - Position: Right side of screen (or left, configurable)
   - Width: ~300px
   - Background: Dark overlay with semi-transparent panel
   - Animation: Slide in/out from side
   - Close button (X) in top-right corner
-- [ ] 19.6. Display traveled nodes in slideout:
+- [x] 19.6. Display traveled nodes in slideout:
   - List nodes in order (latest on top)
   - Each entry shows: filename (label) and relative path
   - Clickable: Clicking entry pans to that node (if still in graph)
   - Optional: Show timestamp or "just now" / "2 min ago"
   - Empty state: "No nodes traveled yet"
-- [ ] 19.7. Add slideout styles to canvasStyles.css:
+- [x] 19.7. Add slideout styles to canvasStyles.css:
   - Panel container styles
   - List item styles
   - Close button styles
   - Animation/transition styles
-- [ ] 19.8. Handle slideout interactions:
+- [x] 19.8. Handle slideout interactions:
   - Click outside panel to close (optional)
   - ESC key to close
   - Click node in list to pan to it (if node exists)
@@ -451,27 +451,27 @@ This document breaks down the implementation of Canvas rendering mode for large 
 
 **Reference Point**: Graph center at `(width/2, height/2)` in graph space - this is where the center force is and where reset takes the user. Compass and reset should always point to the same location.
 
-- [ ] 20.1. Calculate graph center reference point:
+- [x] 20.1. Calculate graph center reference point:
   - Graph center: `(width/2, height/2)` in graph space
   - This is the same location reset button centers on
   - Calculate once when graph loads (or use constants)
-- [ ] 20.2. Add compass UI element:
+- [x] 20.2. Add compass UI element:
   - Position: Top-left or top-right corner of canvas
   - Simple arrow indicator pointing in direction of graph center
   - Style: Small, unobtrusive, consistent with other controls
-- [ ] 20.3. Calculate compass direction from current viewport:
+- [x] 20.3. Calculate compass direction from current viewport:
   - Get current viewport center in graph space: `transform.invert([width/2, height/2])`
   - Calculate vector from viewport center to graph center
   - Calculate angle: `Math.atan2(dy, dx)` where dy = graphCenterY - viewportCenterY, dx = graphCenterX - viewportCenterX
-- [ ] 20.4. Render compass arrow:
+- [x] 20.4. Render compass arrow:
   - Draw arrow pointing in calculated direction
   - Use canvas or SVG (simple arrow shape)
   - Update arrow rotation based on calculated angle
-- [ ] 20.5. Update compass on zoom/pan stop:
+- [x] 20.5. Update compass on zoom/pan stop:
   - Only update when user stops panning/zooming (not during continuous movement)
   - Use debounce or check for end of zoom/pan events
   - Recalculate direction and redraw arrow
-- [ ] 20.6. Handle edge cases:
+- [x] 20.6. Handle edge cases:
   - When viewport center is at graph center: Hide compass or show special indicator
   - When very close to center: Optional threshold to hide compass
 

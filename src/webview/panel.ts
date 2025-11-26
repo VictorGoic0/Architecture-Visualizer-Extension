@@ -215,6 +215,15 @@ export class ArchitecturePanel {
 	<div id="message" class="message hidden"></div>
 	<canvas id="graphCanvas"></canvas>
 	<div id="tooltip" class="tooltip"></div>
+	<div id="nodes-traveled-slideout" class="nodes-traveled-slideout">
+		<div class="slideout-header">
+			<h3>Nodes Traveled</h3>
+			<button id="slideout-close" class="slideout-close" title="Close">×</button>
+		</div>
+		<div id="nodes-traveled-list" class="nodes-traveled-list">
+			<div class="empty-state">No nodes traveled yet</div>
+		</div>
+	</div>
 	<div id="compass" class="compass">
 		<svg width="40" height="40" viewBox="0 0 40 40">
 			<defs>
@@ -226,22 +235,28 @@ export class ArchitecturePanel {
 		</svg>
 	</div>
 	<div class="controls">
-		<div class="zoom-controls">
-			<button id="zoom-out" class="zoom-btn" title="Zoom out (-)">−</button>
-			<span id="zoom-level" class="zoom-level">100%</span>
-			<button id="zoom-in" class="zoom-btn" title="Zoom in (+)">+</button>
-			<button id="zoom-reset" class="zoom-btn" title="Reset zoom (0)">Reset</button>
+		<div class="controls-container">
+			<div class="zoom-controls">
+				<button id="zoom-out" class="zoom-btn" title="Zoom out (-)">−</button>
+				<span id="zoom-level" class="zoom-level">100%</span>
+				<button id="zoom-in" class="zoom-btn" title="Zoom in (+)">+</button>
+				<button id="zoom-reset" class="zoom-btn" title="Reset zoom (0)">Reset</button>
+			</div>
+			<div class="search-container">
+				<input type="text" id="node-search-input" class="search-input" placeholder="Search by file name..." />
+				<button id="node-search-clear" class="search-clear" title="Clear node search">×</button>
+				<span id="node-search-count" class="search-count"></span>
+			</div>
+			<div class="nodes-traveled-container">
+				<div id="nodes-traveled-counter" class="nodes-traveled-counter">Nodes traveled: 0</div>
+				<button id="view-nodes-traveled-btn" class="view-nodes-traveled-btn" title="View nodes traveled">View nodes traveled</button>
+			</div>
+			<label class="toggle-label">
+				<input type="checkbox" id="size-toggle">
+				<span>Size by Dependencies</span>
+			</label>
+			<button id="refresh-btn" class="refresh-btn" title="Refresh graph">⟳ Refresh</button>
 		</div>
-		<div class="search-container">
-			<input type="text" id="node-search-input" class="search-input" placeholder="Search by file name..." />
-			<button id="node-search-clear" class="search-clear" title="Clear node search">×</button>
-			<span id="node-search-count" class="search-count"></span>
-		</div>
-		<label class="toggle-label">
-			<input type="checkbox" id="size-toggle">
-			<span>Size by Dependencies</span>
-		</label>
-		<button id="refresh-btn" class="refresh-btn" title="Refresh graph">⟳ Refresh</button>
 	</div>
 	<script src="${scriptPath}"></script>
 </body>

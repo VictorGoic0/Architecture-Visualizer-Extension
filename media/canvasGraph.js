@@ -32,6 +32,10 @@ let compassUpdateTimeout = null; // Debounce timeout for compass updates
 const COMPASS_UPDATE_DELAY = 150; // Update compass 150ms after zoom/pan stops
 const COMPASS_THRESHOLD = 50; // Hide compass if within 50px of center (in graph space)
 
+// Phase 5: Nodes Traveled Tracking
+let nodesTraveled = []; // Array to store traveled nodes (latest first)
+let nodesTraveledSet = new Set(); // Set to track unique node IDs for deduplication
+
 // Task 4.1.2: Get canvas element and 2D context
 canvas = document.getElementById('graphCanvas');
 if (!canvas) {
@@ -110,6 +114,13 @@ const nodeSearchInput = document.getElementById('node-search-input');
 const nodeSearchClear = document.getElementById('node-search-clear');
 const nodeSearchCount = document.getElementById('node-search-count');
 
+// Phase 5: Initialize nodes traveled UI
+const nodesTraveledCounter = document.getElementById('nodes-traveled-counter');
+const viewNodesTraveledBtn = document.getElementById('view-nodes-traveled-btn');
+const nodesTraveledSlideout = document.getElementById('nodes-traveled-slideout');
+const nodesTraveledList = document.getElementById('nodes-traveled-list');
+const slideoutClose = document.getElementById('slideout-close');
+
 if (nodeSearchInput) {
 	nodeSearchInput.addEventListener('input', (e) => {
 		clearTimeout(nodeSearchTimeout);
@@ -128,6 +139,26 @@ if (nodeSearchInput) {
 		});
 	}
 }
+
+// Phase 5: Initialize nodes traveled button
+if (viewNodesTraveledBtn) {
+	viewNodesTraveledBtn.addEventListener('click', () => {
+		toggleNodesTraveledSlideout();
+	});
+}
+
+if (slideoutClose) {
+	slideoutClose.addEventListener('click', () => {
+		closeNodesTraveledSlideout();
+	});
+}
+
+// Phase 5: Close slideout on ESC key
+document.addEventListener('keydown', (e) => {
+	if (e.key === 'Escape' && nodesTraveledSlideout && nodesTraveledSlideout.classList.contains('open')) {
+		closeNodesTraveledSlideout();
+	}
+});
 
 // Initialize zoom controls
 const zoomInBtn = document.getElementById('zoom-in');
@@ -731,6 +762,8 @@ function handleCanvasClick(event) {
 	if (nodeUnderCursor) {
 		event.stopPropagation();
 		openFile(nodeUnderCursor.id);
+		// Phase 5: Track node click
+		trackNodeClick(nodeUnderCursor);
 	}
 }
 
@@ -743,6 +776,31 @@ function openFile(filePath) {
 		type: 'open-file',
 		filePath: filePath
 	});
+}
+
+/**
+ * Phase 5: Track node click in nodes traveled
+ * @param {Object} node - The node that was clicked
+ */
+function trackNodeClick(node) {
+	// If node already exists in stack, remove old entry first (maintain uniqueness)
+	if (nodesTraveledSet.has(node.id)) {
+		nodesTraveled = nodesTraveled.filter(n => n.nodeId !== node.id);
+	}
+	
+	// Add new entry to beginning of array (latest on top)
+	const entry = {
+		nodeId: node.id,
+		label: node.label || node.id,
+		relativePath: node.relativePath || node.id,
+		timestamp: Date.now()
+	};
+	
+	nodesTraveled.unshift(entry);
+	nodesTraveledSet.add(node.id);
+	
+	// Update counter display
+	updateNodesTraveledCounter();
 }
 
 /**
@@ -1039,5 +1097,141 @@ function updateCompass() {
 	
 	// Update arrow rotation
 	compassArrow.setAttribute('transform', `rotate(${angle} 20 20)`);
+}
+
+/**
+ * Phase 5: Update nodes traveled counter display
+ */
+function updateNodesTraveledCounter() {
+	if (nodesTraveledCounter) {
+		const count = nodesTraveled.length;
+		nodesTraveledCounter.textContent = `Nodes traveled: ${count}`;
+	}
+}
+
+/**
+ * Phase 5: Toggle nodes traveled slideout
+ */
+function toggleNodesTraveledSlideout() {
+	if (!nodesTraveledSlideout) return;
+	
+	if (nodesTraveledSlideout.classList.contains('open')) {
+		closeNodesTraveledSlideout();
+	} else {
+		openNodesTraveledSlideout();
+	}
+}
+
+/**
+ * Phase 5: Open nodes traveled slideout
+ */
+function openNodesTraveledSlideout() {
+	if (!nodesTraveledSlideout || !nodesTraveledList) return;
+	
+	// Update list content
+	updateNodesTraveledList();
+	
+	// Show slideout
+	nodesTraveledSlideout.classList.add('open');
+}
+
+/**
+ * Phase 5: Close nodes traveled slideout
+ */
+function closeNodesTraveledSlideout() {
+	if (!nodesTraveledSlideout) return;
+	nodesTraveledSlideout.classList.remove('open');
+}
+
+/**
+ * Phase 5: Update nodes traveled list in slideout
+ */
+function updateNodesTraveledList() {
+	if (!nodesTraveledList) return;
+	
+	if (nodesTraveled.length === 0) {
+		nodesTraveledList.innerHTML = '<div class="empty-state">No nodes traveled yet</div>';
+		return;
+	}
+	
+	// Create list of nodes (latest on top)
+	const listHTML = nodesTraveled.map(node => {
+		const timeAgo = getTimeAgo(node.timestamp);
+		return `
+			<div class="nodes-traveled-item" data-node-id="${node.nodeId}">
+				<div class="node-label">${escapeHtml(node.label)}</div>
+				<div class="node-path">${escapeHtml(node.relativePath)}</div>
+				<div class="node-time">${timeAgo}</div>
+			</div>
+		`;
+	}).join('');
+	
+	nodesTraveledList.innerHTML = listHTML;
+	
+	// Add click handlers to list items
+	const items = nodesTraveledList.querySelectorAll('.nodes-traveled-item');
+	items.forEach(item => {
+		item.addEventListener('click', () => {
+			const nodeId = item.getAttribute('data-node-id');
+			panToTraveledNode(nodeId);
+		});
+	});
+}
+
+/**
+ * Phase 5: Get time ago string
+ * @param {number} timestamp - Timestamp in milliseconds
+ * @returns {string} Time ago string
+ */
+function getTimeAgo(timestamp) {
+	const now = Date.now();
+	const diff = now - timestamp;
+	const seconds = Math.floor(diff / 1000);
+	const minutes = Math.floor(seconds / 60);
+	const hours = Math.floor(minutes / 60);
+	
+	if (seconds < 60) {
+		return 'just now';
+	} else if (minutes < 60) {
+		return `${minutes} min${minutes !== 1 ? 's' : ''} ago`;
+	} else if (hours < 24) {
+		return `${hours} hour${hours !== 1 ? 's' : ''} ago`;
+	} else {
+		const days = Math.floor(hours / 24);
+		return `${days} day${days !== 1 ? 's' : ''} ago`;
+	}
+}
+
+/**
+ * Phase 5: Escape HTML to prevent XSS
+ * @param {string} text - Text to escape
+ * @returns {string} Escaped text
+ */
+function escapeHtml(text) {
+	const div = document.createElement('div');
+	div.textContent = text;
+	return div.innerHTML;
+}
+
+/**
+ * Phase 5: Pan to traveled node
+ * @param {string} nodeId - The node ID to pan to
+ */
+function panToTraveledNode(nodeId) {
+	// Find node in current graph
+	const node = nodes.find(n => n.id === nodeId);
+	
+	if (!node) {
+		// Node not found in current graph
+		return;
+	}
+	
+	// Pan to node (reuse existing panToNode function)
+	if (node.x === undefined || node.y === undefined) {
+		// Wait for node to be positioned
+		setTimeout(() => panToTraveledNode(nodeId), 100);
+	} else {
+		panToNode(node);
+	}
 }
 
