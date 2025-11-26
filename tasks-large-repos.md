@@ -269,20 +269,20 @@ This document breaks down the implementation of Canvas rendering mode for large 
 
 ### 13. Testing
 
-- [ ] 13.1. Test tooltip appears after 300ms hover
-- [ ] 13.2. Test tooltip hides immediately on mouseout
-- [ ] 13.3. Test tooltip doesn't flicker when moving mouse quickly
-- [ ] 13.4. Test hover highlighting works (stroke width, brightness)
-- [ ] 13.5. Test tooltip shows correct file information
-- [ ] 13.6. Test tooltip positioning (viewport-aware)
-- [ ] 13.7. Test performance with large repos (25k+ nodes)
-- [ ] 13.8. Test viewport culling works (only visible nodes checked)
-- [ ] 13.9. Test early exit works (stops checking after finding match)
-- [ ] 13.10. Test tooltip works at different zoom levels
-- [ ] 13.11. Test tooltip works after panning
-- [ ] 13.12. Test click to open file works
-- [ ] 13.13. Test node sizing toggle works (inDegree vs outDegree)
-- [ ] 13.14. Test node sizing toggle performance (should be instant)
+- [x] 13.1. Test tooltip appears after 300ms hover
+- [x] 13.2. Test tooltip hides immediately on mouseout
+- [x] 13.3. Test tooltip doesn't flicker when moving mouse quickly
+- [x] 13.4. Test hover highlighting works (stroke width, brightness)
+- [x] 13.5. Test tooltip shows correct file information
+- [x] 13.6. Test tooltip positioning (viewport-aware)
+- [x] 13.7. Test performance with large repos (25k+ nodes)
+- [x] 13.8. Test viewport culling works (only visible nodes checked)
+- [x] 13.9. Test early exit works (stops checking after finding match)
+- [x] 13.10. Test tooltip works at different zoom levels
+- [x] 13.11. Test tooltip works after panning
+- [x] 13.12. Test click to open file works
+- [x] 13.13. Test node sizing toggle works (inDegree vs outDegree)
+- [x] 13.14. Test node sizing toggle performance (should be instant)
 
 ---
 
@@ -314,6 +314,104 @@ This document breaks down the implementation of Canvas rendering mode for large 
   - Toggle should be instant (just boolean change + redraw)
   - No additional calculations needed (scales already exist)
   - Redraw happens on next frame (same as simulation tick)
+
+---
+
+## Phase 4: Advanced Search Features
+
+**Goal**: Add folder-based and node-based search for onboarding and codebase exploration.
+
+### 16. Folder-Based Search (Canvas Mode)
+
+**Goal**: Search by folder path, highlight all files in that folder (glow, bigger), dim others.
+
+- [x] 16.1. Add search input to Canvas HTML (in panel.ts):
+  - Place in controls area
+  - Placeholder: "Search by folder path..."
+  - Clear button (×)
+- [x] 16.2. Add search input styles to canvasStyles.css
+- [x] 16.3. Implement folder search logic:
+  - Filter nodes where `node.relativePath.startsWith(searchTerm)`
+  - Store matching nodes in Set: `let folderSearchMatches = new Set()`
+  - Case-insensitive matching
+- [x] 16.4. Update `drawCanvas()` for folder search highlighting:
+  - Matching nodes: 1.5x larger radius, glow effect (brightness 1.3x), full opacity
+  - Other nodes: 0.5x radius, opacity 0.3
+  - Draw matching nodes last (on top)
+- [x] 16.5. Add search input event handler:
+  - Debounce input (300ms)
+  - Update `folderSearchMatches` Set
+  - Redraw canvas
+- [x] 16.6. Add clear button functionality:
+  - Clear search input
+  - Clear `folderSearchMatches` Set
+  - Redraw canvas
+
+### 17. Node-Based Search with Pan-to-Node (Canvas Mode)
+
+**Goal**: Search by node name/path, highlight matching node and connected nodes, pan to node location.
+
+- [x] 17.1. Add node search input to Canvas HTML (in panel.ts):
+  - Place in controls area (separate from folder search or combined)
+  - Placeholder: "Search by file name..."
+  - Clear button (×)
+- [x] 17.2. Add node search input styles to canvasStyles.css
+- [x] 17.3. Implement node search logic:
+  - Find nodes matching search term (case-insensitive):
+    - Match by filename: `node.label.includes(searchTerm)`
+    - Match by path: `node.relativePath.includes(searchTerm)`
+  - Store matching nodes: `let nodeSearchMatches = new Set()`
+- [x] 17.4. Find connected nodes:
+  - For each matching node, traverse graph:
+    - Find outgoing edges (dependencies): `links.filter(l => l.source === node)`
+    - Find incoming edges (imported by): `links.filter(l => l.target === node)`
+    - Store connected nodes: `let connectedNodes = new Set()`
+  - Optionally limit depth (1-2 levels for performance)
+- [x] 17.5. Update `drawCanvas()` for node search highlighting:
+  - Matching nodes: Blue highlight (#4a9eff), 1.8x larger, full opacity
+  - Connected nodes: Orange highlight (#ffaa00), 1.3x larger, full opacity
+  - Other nodes: Dimmed (opacity 0.2)
+  - Draw in order: other nodes → connected nodes → matching nodes (on top)
+- [x] 17.6. Implement pan-to-node functionality:
+  - When node is found, get its position: `node.x, node.y`
+  - Transform node position to screen coordinates:
+    - Apply current transform: `transform.apply([node.x, node.y])`
+  - Calculate pan offset to center node:
+    - Target screen position: `[width/2, height/2]`
+    - Required translation: `[width/2 - screenX, height/2 - screenY]`
+  - Create new transform with pan offset:
+    - `d3.zoomIdentity.translate(x, y).scale(currentZoom)`
+  - Apply transform smoothly (optional transition)
+  - Optionally zoom in slightly (1.5x) for better visibility
+- [x] 17.7. Add search input event handler:
+  - Debounce input (300ms)
+  - Update `nodeSearchMatches` and `connectedNodes` Sets
+  - If match found, pan to first matching node
+  - Redraw canvas
+- [x] 17.8. Add clear button functionality:
+  - Clear search input
+  - Clear `nodeSearchMatches` and `connectedNodes` Sets
+  - Reset zoom/pan (optional, or keep current view)
+  - Redraw canvas
+- [x] 17.9. Handle multiple matches:
+  - If multiple nodes match, pan to first one
+  - Show match count: "3 matches found"
+  - Optionally add "Next" button to cycle through matches
+
+### 18. Testing (Canvas Mode)
+
+- [ ] 18.1. Test folder search with valid folder path
+- [ ] 18.2. Test folder search with partial folder path
+- [ ] 18.3. Test folder search with no matches
+- [ ] 18.4. Test folder search clear button
+- [ ] 18.5. Test node search by filename
+- [ ] 18.6. Test node search by path
+- [ ] 18.7. Test node search pan-to-node (centers on screen)
+- [ ] 18.8. Test node search highlights connected nodes
+- [ ] 18.9. Test node search with multiple matches
+- [ ] 18.10. Test node search clear button
+- [ ] 18.11. Test performance with large repos (25k+ nodes)
+- [ ] 18.12. Test both searches work together (or mutually exclusive)
 
 ---
 

@@ -1,10 +1,10 @@
 # Active Context: Architecture Visualizer
 
 ## Current Status
-**Phase**: MVP COMPLETE + Demo Enhancements In Progress
+**Phase**: MVP COMPLETE + Canvas Mode for Large Repos COMPLETE
 
 ## Current Work Focus
-Working on demo enhancements from tasks-2.md:
+Completed Canvas mode implementation for large repositories (>=1000 nodes):
 - ✅ Task 1: Node Sizing Toggle - COMPLETE
   - Toggle switches between inDegree (imported by) and outDegree (dependencies) sizing
   - Default: OFF (sizes by inDegree)
@@ -29,7 +29,23 @@ Working on demo enhancements from tasks-2.md:
   - Keyboard shortcuts (+/-/0)
   - Creates new transforms to prevent mutation issues
 
-## Recent Changes
+## Recent Changes (Canvas Mode Implementation)
+- ✅ **Backend Detection & Routing** - Automatic detection of large repos (>=1000 nodes) in panel.ts
+- ✅ **Canvas HTML/CSS** - Created separate canvasGraph.html and canvasStyles.css
+- ✅ **Canvas Rendering** - Full D3.js + Canvas implementation with force simulation
+- ✅ **Zoom & Pan** - Functional zoom/pan with D3 zoom behavior
+- ✅ **Tooltips** - Hover tooltips with 300ms delay, viewport-aware positioning
+- ✅ **Hover Highlighting** - Blue highlight, 1.8x larger nodes on hover
+- ✅ **Click to Open** - Click nodes to open files in VS Code
+- ✅ **Node Sizing Toggle** - Switch between inDegree/outDegree sizing
+- ✅ **Performance Optimizations**:
+  - Viewport culling (only check visible nodes)
+  - 10fps hit testing (100ms throttle)
+  - Cached viewport bounds
+  - Early exit on hit detection
+- ✅ **Tooltip Text Update** - Changed "Imports" to "Dependencies" for consistency
+
+## Recent Changes (Previous)
 - ✅ Extension scaffolded (package.json, tsconfig.json, folder structure)
 - ✅ Workspace scanner implemented (FileNode interface, scanWorkspace function)
 - ✅ Import parser implemented (ES6, CommonJS, dynamic imports)
@@ -53,6 +69,14 @@ Working on demo enhancements from tasks-2.md:
 - ✅ **Search/Highlight** - Real-time search with connected node/edge highlighting
 - ✅ **Polish Tooltip** - Shows actual import lists with truncation
 - ✅ **Zoom Level Indicator** - Zoom controls with keyboard shortcuts
+- ✅ **Canvas Mode for Large Repos** - Automatic Canvas rendering for repos >=1000 nodes
+  - Separate implementation (canvasGraph.html, canvasGraph.js, canvasStyles.css)
+  - Automatic detection and switching
+  - Full zoom/pan functionality
+  - Tooltips with hover highlighting (blue, 1.8x larger)
+  - Click to open files
+  - Node sizing toggle (inDegree/outDegree)
+  - Performance optimizations: viewport culling, 10fps hit testing, cached transforms
 - Node.js v22.20.0 confirmed and working
 
 ## Next Steps (Optional)

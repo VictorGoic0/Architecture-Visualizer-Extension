@@ -222,6 +222,11 @@ export class ArchitecturePanel {
 			<button id="zoom-in" class="zoom-btn" title="Zoom in (+)">+</button>
 			<button id="zoom-reset" class="zoom-btn" title="Reset zoom (0)">Reset</button>
 		</div>
+		<div class="search-container">
+			<input type="text" id="node-search-input" class="search-input" placeholder="Search by file name..." />
+			<button id="node-search-clear" class="search-clear" title="Clear node search">×</button>
+			<span id="node-search-count" class="search-count"></span>
+		</div>
 		<label class="toggle-label">
 			<input type="checkbox" id="size-toggle">
 			<span>Size by Dependencies</span>

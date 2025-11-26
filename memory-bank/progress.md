@@ -95,7 +95,11 @@ None - core functionality working as expected
 - [x] **Search/Highlight** - Real-time search with connected node/edge highlighting
 - [x] **Enhanced Tooltip** - Shows actual import lists with truncation
 - [x] **Zoom Level Indicator** - Zoom controls with keyboard shortcuts (+/-/0)
+- [x] **Canvas Mode for Large Repos** - Automatic Canvas rendering for repos >=1000 nodes
+  - Full feature parity with SVG mode (tooltips, click, sizing toggle)
+  - Performance optimizations for 25k+ nodes
 - [ ] Export functionality (PNG/SVG)
+- [ ] Advanced search features (folder-based, node-based highlighting)
 
 ## Next Milestone
 **Project Status**: MVP COMPLETE - All milestones achieved!

@@ -21,6 +21,12 @@ let currentMouseY = 0; // Current mouse Y position (for tooltip)
 const CHECK_INTERVAL = 100; // Task 7.2: 10fps = 100ms
 const TOOLTIP_DELAY = 300; // Task 11.3: 300ms delay before showing tooltip
 
+// Phase 4: Advanced Search Features
+let nodeSearchMatches = new Set(); // Nodes matching node search
+let connectedNodes = new Set(); // Nodes connected to search matches
+let nodeSearchTerm = ''; // Current node search term
+let nodeSearchTimeout = null; // Debounce timeout for node search
+
 // Task 4.1.2: Get canvas element and 2D context
 canvas = document.getElementById('graphCanvas');
 if (!canvas) {
@@ -90,6 +96,30 @@ if (sizeToggle) {
 		// Redraw canvas with new node sizes
 		drawCanvas();
 	});
+}
+
+// Initialize node search
+const nodeSearchInput = document.getElementById('node-search-input');
+const nodeSearchClear = document.getElementById('node-search-clear');
+const nodeSearchCount = document.getElementById('node-search-count');
+
+if (nodeSearchInput) {
+	nodeSearchInput.addEventListener('input', (e) => {
+		clearTimeout(nodeSearchTimeout);
+		nodeSearchTimeout = setTimeout(() => {
+			nodeSearchTerm = e.target.value.trim().toLowerCase();
+			performNodeSearch();
+		}, 300);
+	});
+	
+	if (nodeSearchClear) {
+		nodeSearchClear.addEventListener('click', () => {
+			nodeSearchInput.value = '';
+			nodeSearchTerm = '';
+			performNodeSearch();
+			nodeSearchInput.focus();
+		});
+	}
 }
 
 // Initialize zoom controls
@@ -241,15 +271,29 @@ function drawCanvas() {
 	context.scale(transform.k, transform.k);
 	
 	// Task 4.4.4: Draw edges
-	context.strokeStyle = '#666';
-	context.lineWidth = 1.5;
-	context.globalAlpha = 0.6;
+	// Phase 4: Hide edges not connected to search matches when search is active
+	const hasActiveSearch = nodeSearchMatches.size > 0;
 	
 	links.forEach(link => {
 		const source = typeof link.source === 'object' ? link.source : nodes.find(n => n.id === link.source);
 		const target = typeof link.target === 'object' ? link.target : nodes.find(n => n.id === link.target);
 		
 		if (source && target && source.x !== undefined && target.x !== undefined) {
+			// Hide edges completely if search is active and neither endpoint is highlighted
+			if (hasActiveSearch) {
+				const sourceHighlighted = nodeSearchMatches.has(source) || connectedNodes.has(source);
+				const targetHighlighted = nodeSearchMatches.has(target) || connectedNodes.has(target);
+				
+				// Skip drawing this edge if neither endpoint is highlighted
+				if (!sourceHighlighted && !targetHighlighted) {
+					return; // Don't draw this edge at all
+				}
+			}
+			
+			// Draw the edge (only if we reach here)
+			context.globalAlpha = 0.6; // Normal opacity
+			context.strokeStyle = '#666';
+			context.lineWidth = 1.5;
 			context.beginPath();
 			context.moveTo(source.x, source.y);
 			context.lineTo(target.x, target.y);
@@ -258,17 +302,49 @@ function drawCanvas() {
 	});
 	
 	// Task 4.4.5: Draw nodes
-	context.globalAlpha = 1;
+	// Phase 4: Draw nodes in layers for search highlighting
+	// Track which nodes have been drawn to avoid duplicates
+	const drawnNodes = new Set();
 	
-	// Draw non-hovered nodes first
+	// Layer 1: Other nodes (dimmed if search active)
 	nodes.forEach(node => {
-		if (node === hoveredNode) return; // Skip hovered node, draw it last
+		if (node === hoveredNode) return; // Skip hovered node, draw it later
 		if (node.x === undefined || node.y === undefined) return;
 		
-		drawNode(node, false);
+		// Skip if node is in any search match (will be drawn in later layers)
+		if (nodeSearchMatches.has(node) || connectedNodes.has(node)) {
+			return;
+		}
+		
+		// Check if node should be dimmed (search active but not matching)
+		const isDimmed = nodeSearchMatches.size > 0;
+		drawNode(node, false, isDimmed);
+		drawnNodes.add(node);
 	});
 	
-	// Task 10.3: Draw hovered node last (so it appears on top) with highlight
+	// Layer 2: Connected nodes (from node search) - orange highlight
+	if (nodeSearchMatches.size > 0) {
+		connectedNodes.forEach(node => {
+			if (node === hoveredNode) return; // Skip if hovered, draw later
+			if (node.x === undefined || node.y === undefined) return;
+			// Skip if it's also a match (will be drawn in next layer)
+			if (nodeSearchMatches.has(node)) return;
+			drawNode(node, false, false, true); // isConnected = true
+			drawnNodes.add(node);
+		});
+	}
+	
+	// Layer 3: Matching nodes (from node search) - blue highlight
+	if (nodeSearchMatches.size > 0) {
+		nodeSearchMatches.forEach(node => {
+			if (node === hoveredNode) return;
+			if (node.x === undefined || node.y === undefined) return;
+			drawNode(node, false, false, false, true); // isNodeMatch = true
+			drawnNodes.add(node);
+		});
+	}
+	
+	// Layer 4: Hovered node (always on top)
 	if (hoveredNode && hoveredNode.x !== undefined && hoveredNode.y !== undefined) {
 		drawNode(hoveredNode, true);
 	}
@@ -314,35 +390,47 @@ function getNodeRadius(node, sizeByDegree) {
  * Draw a single node
  * @param {Object} node - The node to draw
  * @param {boolean} isHovered - Whether this node is hovered (for highlighting)
+ * @param {boolean} isDimmed - Whether this node should be dimmed (search active, not matching)
+ * @param {boolean} isConnected - Whether this node is connected to search match (orange highlight)
+ * @param {boolean} isNodeMatch - Whether this node matches node search (blue, larger)
  */
-function drawNode(node, isHovered) {
+function drawNode(node, isHovered, isDimmed = false, isConnected = false, isNodeMatch = false) {
 	if (node.x === undefined || node.y === undefined) return;
 	
 	let radius = getNodeRadius(node, sizeByDegree);
+	let fillColor = node.language === 'typescript' ? '#3178c6' : '#f7df1e';
+	let opacity = 1.0;
 	
-	// Make highlighted node significantly larger (1.8x)
+	// Apply search highlighting
 	if (isHovered) {
+		// Hovered: blue, 1.8x larger
 		radius = radius * 1.8;
+		fillColor = '#4a9eff';
+	} else if (isNodeMatch) {
+		// Node search match: blue, 1.8x larger
+		radius = radius * 1.8;
+		fillColor = '#4a9eff';
+	} else if (isConnected) {
+		// Connected to node match: orange, 1.3x larger
+		radius = radius * 1.3;
+		fillColor = '#ffaa00';
+	} else if (isDimmed) {
+		// Dimmed: 0.5x smaller, low opacity
+		radius = radius * 0.5;
+		opacity = 0.2;
 	}
 	
+	context.globalAlpha = opacity;
 	context.beginPath();
 	context.arc(node.x, node.y, radius, 0, 2 * Math.PI);
-	
-	// Color by language (TypeScript: #3178c6, JavaScript: #f7df1e)
-	let fillColor = node.language === 'typescript' ? '#3178c6' : '#f7df1e';
-	
-	// Make highlighted node blue
-	if (isHovered) {
-		fillColor = '#4a9eff'; // Bright blue for hovered nodes
-	}
-	
 	context.fillStyle = fillColor;
 	context.fill();
 	
-	// Task 10.3: Increased stroke width for hovered node (3px instead of 2px)
+	// Stroke
 	context.strokeStyle = '#fff';
-	context.lineWidth = isHovered ? 3 : 2;
+	context.lineWidth = (isHovered || isNodeMatch) ? 3 : 2;
 	context.stroke();
+	context.globalAlpha = 1.0; // Reset for next node
 }
 
 /**
@@ -635,6 +723,116 @@ function openFile(filePath) {
 		type: 'open-file',
 		filePath: filePath
 	});
+}
+
+/**
+ * Perform node search
+ */
+function performNodeSearch() {
+	nodeSearchMatches.clear();
+	connectedNodes.clear();
+	
+	if (nodeSearchTerm) {
+		// Find matching nodes (case-insensitive)
+		nodes.forEach(node => {
+			const label = (node.label || '').toLowerCase();
+			const path = (node.relativePath || '').toLowerCase();
+			
+			if (label.includes(nodeSearchTerm) || path.includes(nodeSearchTerm)) {
+				nodeSearchMatches.add(node);
+			}
+		});
+		
+		// Find connected nodes
+		nodeSearchMatches.forEach(matchNode => {
+			links.forEach(link => {
+				const source = typeof link.source === 'object' ? link.source : nodes.find(n => n.id === link.source);
+				const target = typeof link.target === 'object' ? link.target : nodes.find(n => n.id === link.target);
+				
+				// Outgoing edges (dependencies)
+				if (source === matchNode && target) {
+					connectedNodes.add(target);
+				}
+				// Incoming edges (imported by)
+				if (target === matchNode && source) {
+					connectedNodes.add(source);
+				}
+			});
+		});
+		
+		// Update match count
+		if (nodeSearchCount) {
+			if (nodeSearchMatches.size > 0) {
+				nodeSearchCount.textContent = `${nodeSearchMatches.size} match${nodeSearchMatches.size !== 1 ? 'es' : ''}`;
+				nodeSearchCount.classList.remove('hidden');
+			} else {
+				nodeSearchCount.textContent = 'No matches';
+				nodeSearchCount.classList.remove('hidden');
+			}
+		}
+		
+		// Pan to first matching node (wait for node to be positioned if needed)
+		if (nodeSearchMatches.size > 0) {
+			const firstMatch = Array.from(nodeSearchMatches)[0];
+			// Wait a bit for simulation to position the node if it hasn't been positioned yet
+			if (firstMatch.x === undefined || firstMatch.y === undefined) {
+				// Wait for next simulation tick
+				setTimeout(() => panToNode(firstMatch), 100);
+			} else {
+				panToNode(firstMatch);
+			}
+		}
+	} else {
+		// Clear search
+		if (nodeSearchCount) {
+			nodeSearchCount.textContent = '';
+			nodeSearchCount.classList.add('hidden');
+		}
+	}
+	
+	// Show/hide clear button
+	if (nodeSearchClear) {
+		if (nodeSearchTerm) {
+			nodeSearchClear.classList.remove('hidden');
+		} else {
+			nodeSearchClear.classList.add('hidden');
+		}
+	}
+	
+	// Redraw canvas with highlighting
+	drawCanvas();
+}
+
+/**
+ * Pan to node location (centers node without changing zoom)
+ * @param {Object} node - The node to pan to
+ */
+function panToNode(node) {
+	if (!node || node.x === undefined || node.y === undefined || !canvas || !zoomBehavior) return;
+	
+	// Get current transform (includes current zoom level)
+	const currentTransform = d3.zoomTransform(canvas);
+	const currentZoom = currentTransform.k;
+	
+	// Calculate new translation to center the node
+	// Formula: screenX = transform.x + node.x * transform.k
+	// To center: width/2 = newTransform.x + node.x * currentZoom
+	// Therefore: newTransform.x = width/2 - node.x * currentZoom
+	const newX = (width / 2) - (node.x * currentZoom);
+	const newY = (height / 2) - (node.y * currentZoom);
+	
+	// Create new transform with same zoom but adjusted translation
+	const newTransform = d3.zoomIdentity
+		.translate(newX, newY)
+		.scale(currentZoom);
+	
+	// Apply transform
+	d3.select(canvas).call(zoomBehavior.transform, newTransform);
+	
+	// Update global transform (zoom stays the same)
+	transform = newTransform;
+	// currentZoom is already correct, no need to update
+	updateZoomDisplay();
 }
 
 /**

@@ -53,11 +53,22 @@ File Watcher ← → WebView Panel ← → D3.js Visualization
 - **Pattern**: Observer pattern with debouncing
 - **Key Logic**: 500ms debounce, incremental updates
 
-#### 7. Visualization (`media/graph.js`)
-- **Role**: Render interactive graph
-- **Pattern**: D3.js force simulation
-- **Key Logic**: Force-directed layout, event handling
-- **Features**:
+#### 7. Visualization
+- **SVG Mode** (`media/graph.js`) - For repos <1000 nodes
+  - **Role**: Render interactive graph with DOM elements
+  - **Pattern**: D3.js force simulation with SVG
+  - **Key Logic**: Force-directed layout, event handling
+- **Canvas Mode** (`media/canvasGraph.js`) - For repos >=1000 nodes
+  - **Role**: Render interactive graph with Canvas for performance
+  - **Pattern**: D3.js force simulation + Canvas rendering
+  - **Key Logic**: Force simulation calculates positions, Canvas draws pixels
+  - **Automatic Activation**: Detected in `panel.ts`, loads different HTML/JS
+  - **Performance Optimizations**:
+    - Viewport culling (only check visible nodes)
+    - 10fps hit testing (100ms throttle)
+    - Cached viewport bounds (recalculated on zoom/pan)
+    - Early exit on hit detection
+- **Features** (both modes):
   - **Node sizing toggle**: Switch between `inDegree` (imported by) and `outDegree` (dependencies)
     - Default: Sizes by `inDegree` (toggle OFF)
     - Smooth transitions when toggling
@@ -81,6 +92,11 @@ File Watcher ← → WebView Panel ← → D3.js Visualization
     - Zoom in/out/reset buttons
     - Keyboard shortcuts: + (zoom in), - (zoom out), 0 (reset)
     - Creates new transforms to prevent mutation issues
+  - **Canvas-Specific Features**:
+    - Hover highlighting: Blue nodes, 1.8x larger
+    - Tooltips: 300ms delay, viewport-aware positioning
+    - Click to open: Reuses hit testing for file opening
+    - Node sizing toggle: Same as SVG mode (inDegree/outDegree)
 
 ## Data Structures
 
