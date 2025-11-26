@@ -43,7 +43,7 @@
 
 ---
 
-## Hour 2-3: Graph Builder
+## Graph Builder
 
 ### Data Structures
 - [ ] 3.1 Create `src/graph/graphBuilder.ts`
@@ -64,7 +64,7 @@
 
 ---
 
-## Hour 3-4: WebView Panel Setup
+## WebView Panel Setup
 
 ### Panel Creation
 - [ ] 4.1 Create `src/webview/panel.ts`
@@ -91,7 +91,7 @@
 
 ---
 
-## Hour 4-7: D3.js Visualization (Core Feature)
+## D3.js Visualization (Core Feature)
 
 ### Basic Setup
 - [ ] 5.1 Create `media/graph.js`
@@ -159,7 +159,7 @@
 
 ---
 
-## Hour 7-8: File Watcher & Auto-Refresh
+## File Watcher & Auto-Refresh
 
 ### File Watcher Setup
 - [ ] 6.1 Create `src/watcher/fileWatcher.ts`
@@ -181,7 +181,7 @@
 
 ---
 
-## Hour 8-9: Polish & UI Improvements
+## Polish & UI Improvements
 
 ### Status Bar
 - [ ] 7.1 Create status bar item in `extension.ts`
@@ -218,7 +218,7 @@
 
 ---
 
-## Hour 9-10: Documentation & Demo
+## Documentation & Demo
 
 ### README
 - [ ] 8.1 Write README.md with project description
@@ -287,10 +287,10 @@
 
 ## Checklist Summary
 
-**Setup & Core (Hours 0-4)**: 47 tasks
-**Visualization (Hours 4-7)**: 46 tasks  
-**Polish (Hours 7-9)**: 32 tasks
-**Documentation (Hours 9-10)**: 19 tasks
+**Setup & Core**: 47 tasks
+**Visualization**: 46 tasks  
+**Polish**: 32 tasks
+**Documentation**: 19 tasks
 
 **Total MVP Tasks**: 144
 **Stretch Goals**: 11
