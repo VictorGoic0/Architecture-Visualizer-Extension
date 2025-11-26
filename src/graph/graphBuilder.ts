@@ -14,6 +14,8 @@ export interface GraphNode {
 	language: string;
 	inDegree: number;        // How many files import this
 	outDegree: number;       // How many files this imports
+	imports: string[];       // Relative paths of files this imports
+	importedBy: string[];    // Relative paths of files that import this
 }
 
 /**
@@ -54,7 +56,9 @@ export async function buildGraph(
 		relativePath: file.relativePath,
 		language: file.language,
 		inDegree: 0,
-		outDegree: 0
+		outDegree: 0,
+		imports: [],
+		importedBy: []
 	}));
 
 	// Create Map for fast node lookup by file path
@@ -77,10 +81,14 @@ export async function buildGraph(
 			const imports = parseImports(content, file.path);
 
 			// For each import: resolve path and create edge if it exists in graph
+			const sourceNode = nodeMap.get(file.path);
+			
 			for (const importPath of imports) {
 				const resolvedPath = await resolveImportPath(importPath, file.path);
 
 				if (resolvedPath && nodeMap.has(resolvedPath)) {
+					const targetNode = nodeMap.get(resolvedPath);
+					
 					// Create edge
 					edges.push({
 						source: file.path,
@@ -88,12 +96,19 @@ export async function buildGraph(
 					});
 
 					// Increment degrees
-					const sourceNode = nodeMap.get(file.path);
-					const targetNode = nodeMap.get(resolvedPath);
-
 					if (sourceNode && targetNode) {
 						sourceNode.outDegree++;
 						targetNode.inDegree++;
+						
+						// Track imports (store relative path for display)
+						if (targetNode.relativePath) {
+							sourceNode.imports.push(targetNode.relativePath);
+						}
+						
+						// Track imported by (store relative path for display)
+						if (sourceNode.relativePath) {
+							targetNode.importedBy.push(sourceNode.relativePath);
+						}
 					}
 				}
 			}

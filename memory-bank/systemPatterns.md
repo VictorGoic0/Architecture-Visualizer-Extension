@@ -58,10 +58,20 @@ File Watcher ← → WebView Panel ← → D3.js Visualization
 - **Pattern**: D3.js force simulation
 - **Key Logic**: Force-directed layout, event handling
 - **Features**:
-  - Node sizing toggle: Switch between `inDegree` (imported by) and `outDegree` (dependencies)
-  - Default: Sizes by `inDegree` (toggle OFF)
-  - Smooth transitions when toggling
-  - Cached scales for both sizing modes
+  - **Node sizing toggle**: Switch between `inDegree` (imported by) and `outDegree` (dependencies)
+    - Default: Sizes by `inDegree` (toggle OFF)
+    - Smooth transitions when toggling
+    - Cached scales for both sizing modes
+  - **Circular dependency detection**: Async cycle detection (non-blocking)
+    - Uses DFS to find cycles
+    - Option B: Only highlights edges in actual cycle paths
+    - Red highlighting for cycle nodes and edges
+  - **Search/Highlight**: Real-time search functionality
+    - Case-insensitive partial matching
+    - Highlights matching nodes with orange border
+    - Keeps connected nodes and edges at regular opacity
+    - Debounced input (300ms)
+    - Keyboard shortcut: Ctrl/Cmd + F
 
 ## Data Structures
 

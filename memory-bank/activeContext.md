@@ -9,7 +9,17 @@ Working on demo enhancements from tasks-2.md:
   - Toggle switches between inDegree (imported by) and outDegree (dependencies) sizing
   - Default: OFF (sizes by inDegree)
   - Smooth transitions when toggling
-- Next: Task 2 (Circular Dependency Highlighting), Task 3 (Search/Highlight), Task 4 (Polish Tooltip), Task 5 (Zoom Level Indicator)
+- ✅ Task 2: Circular Dependency Highlighting - COMPLETE
+  - Async cycle detection (non-blocking)
+  - Option B: Only highlights edges in actual cycle paths
+  - Red highlighting for cycle nodes and edges
+- ✅ Task 3: Search/Highlight - COMPLETE
+  - Real-time search with debouncing
+  - Highlights matching nodes with orange border
+  - Keeps connected nodes and edges at regular opacity
+  - Keyboard shortcut (Ctrl/Cmd + F)
+  - Match count display
+- Next: Task 4 (Polish Tooltip), Task 5 (Zoom Level Indicator)
 
 ## Recent Changes
 - ✅ Extension scaffolded (package.json, tsconfig.json, folder structure)
@@ -31,6 +41,8 @@ Working on demo enhancements from tasks-2.md:
 - ✅ All code compiles successfully
 - ✅ Extension fully tested on small/medium repos (user verified)
 - ✅ **Node Sizing Toggle** - Toggle to switch between inDegree and outDegree sizing (default: inDegree)
+- ✅ **Circular Dependency Highlighting** - Async cycle detection with red highlighting for cycles
+- ✅ **Search/Highlight** - Real-time search with connected node/edge highlighting
 - Node.js v22.20.0 confirmed and working
 
 ## Next Steps (Optional)

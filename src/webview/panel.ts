@@ -140,11 +140,11 @@ export class ArchitecturePanel {
 			<button id="search-clear" class="search-clear" title="Clear search">×</button>
 			<span id="search-count" class="search-count"></span>
 		</div>
-		<button id="refresh-btn" class="refresh-btn" title="Refresh graph">⟳ Refresh</button>
 		<label class="toggle-label">
 			<input type="checkbox" id="size-toggle">
 			<span>Size by Dependencies</span>
 		</label>
+		<button id="refresh-btn" class="refresh-btn" title="Refresh graph">⟳ Refresh</button>
 	</div>
 	<script src="${scriptPath}"></script>
 </body>

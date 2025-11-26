@@ -80,7 +80,7 @@
 
 ---
 
-## Task 3: Search/Highlight (25 min)
+## Task 3: Search/Highlight (25 min) ✅ COMPLETE
 **Goal**: Add search input to find and highlight nodes matching search term
 
 ### Implementation Steps
@@ -118,9 +118,10 @@
 
 ### Acceptance Criteria
 - ✅ Search input is visible and accessible
-- ✅ Real-time highlighting as user types
+- ✅ Real-time highlighting as user types (debounced 300ms)
 - ✅ Case-insensitive partial matching
 - ✅ Non-matching nodes/links are dimmed
+- ✅ Matching nodes and connected nodes/edges stay at regular opacity
 - ✅ Clear button resets search
 - ✅ Keyboard shortcut works (Ctrl/Cmd + F)
 - ✅ Match count is displayed

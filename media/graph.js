@@ -565,18 +565,60 @@ function drag(simulation) {
  */
 function showTooltip(event, d) {
 	const tooltip = d3.select('#tooltip');
-	const x = event.pageX + 10;
-	const y = event.pageY - 10;
+	
+	// Calculate position, adjusting to stay within viewport
+	const tooltipWidth = 400; // max-width from CSS
+	const tooltipHeight = 500; // max-height from CSS
+	const padding = 10;
+	
+	let x = event.pageX + padding;
+	let y = event.pageY - padding;
+	
+	// Adjust if tooltip would overflow right edge
+	if (x + tooltipWidth > window.innerWidth) {
+		x = event.pageX - tooltipWidth - padding;
+	}
+	
+	// Adjust if tooltip would overflow bottom edge
+	if (y + tooltipHeight > window.innerHeight) {
+		y = event.pageY - tooltipHeight - padding;
+	}
+	
+	// Ensure tooltip doesn't go off left or top
+	if (x < 0) x = padding;
+	if (y < 0) y = padding;
+	
+	// Format imports list (max 10 items)
+	const imports = d.imports || [];
+	const importsList = imports.slice(0, 10).map(imp => `<li>${imp}</li>`).join('');
+	const importsMore = imports.length > 10 ? `<li class="more">... and ${imports.length - 10} more</li>` : '';
+	
+	// Format imported by list (max 10 items)
+	const importedBy = d.importedBy || [];
+	const importedByList = importedBy.slice(0, 10).map(imp => `<li>${imp}</li>`).join('');
+	const importedByMore = importedBy.length > 10 ? `<li class="more">... and ${importedBy.length - 10} more</li>` : '';
+	
+	let html = `<div><strong>${d.relativePath || d.label}</strong></div>`;
+	html += `<div>Language: ${d.language}</div>`;
+	
+	// Imports section
+	if (imports.length > 0) {
+		html += `<div class="tooltip-section"><strong>Imports (${imports.length}):</strong><ul>${importsList}${importsMore}</ul></div>`;
+	} else {
+		html += `<div class="tooltip-section"><strong>Imports:</strong> None</div>`;
+	}
+	
+	// Imported by section
+	if (importedBy.length > 0) {
+		html += `<div class="tooltip-section"><strong>Imported by (${importedBy.length}):</strong><ul>${importedByList}${importedByMore}</ul></div>`;
+	} else {
+		html += `<div class="tooltip-section"><strong>Imported by:</strong> None</div>`;
+	}
 	
 	tooltip
 		.style('left', x + 'px')
 		.style('top', y + 'px')
-		.html(`
-			<div><strong>${d.relativePath || d.label}</strong></div>
-			<div>Dependencies: ${d.outDegree} imports</div>
-			<div>Imported by: ${d.inDegree} files</div>
-			<div>Language: ${d.language}</div>
-		`)
+		.html(html)
 		.classed('visible', true);
 }
 
