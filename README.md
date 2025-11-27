@@ -1,6 +1,6 @@
 # Architecture Visualizer for VS Code
 
-A VS Code extension that generates interactive, real-time architecture visualizations of JavaScript/TypeScript codebases by parsing import statements and rendering dependency graphs.
+A VS Code extension that generates interactive, real-time architecture visualizations of JavaScript/TypeScript codebases by parsing import statements and rendering dependency graphs. Automatically switches to high-performance Canvas rendering for large repositories (1000+ nodes).
 
 ![Architecture Visualizer](https://img.shields.io/badge/VS%20Code-Extension-blue)
 ![TypeScript](https://img.shields.io/badge/TypeScript-5.0-blue)
@@ -8,6 +8,7 @@ A VS Code extension that generates interactive, real-time architecture visualiza
 
 ## Features
 
+### Core Visualization
 - 🔍 **Automatic Discovery**: Scans your workspace for JavaScript/TypeScript files
 - 📊 **Interactive Graph**: Force-directed graph visualization with D3.js
 - 🎨 **Visual Encoding**: 
@@ -16,14 +17,38 @@ A VS Code extension that generates interactive, real-time architecture visualiza
   - Edges show dependency relationships with arrows
 - 🖱️ **Rich Interactions**:
   - **Click** nodes to open files in the editor
-  - **Drag** nodes to reposition them
+  - **Drag** nodes to reposition them (SVG mode)
   - **Zoom** and **pan** to explore large graphs
   - **Hover** to see file details (dependencies, imported by count)
 - 🔄 **Real-time Updates**: Automatically refreshes when files change
-- ⚡ **Fast Performance**: Optimized for projects with 100-500+ files
+- ⚡ **Adaptive Performance**: 
+  - SVG mode for small repos (<1000 nodes) - full interactivity
+  - Canvas mode for large repos (≥1000 nodes) - handles 25k+ nodes smoothly
 - 🎯 **Smart Filtering**: Excludes node_modules, dist, build directories by default
 
+### Canvas Mode Features (Large Repos)
+- 🚀 **Automatic Activation**: Seamlessly switches to Canvas mode for repos with 1000+ nodes
+- 🔍 **Node Search**: Search by filename or path, highlights matching nodes and their connections
+- 📍 **Pan-to-Node**: Automatically centers on searched nodes for easy navigation
+- 🗺️ **Compass**: Visual indicator showing direction to graph center
+- 📊 **Nodes Traveled**: Tracks files you've opened with clickable history panel
+- 🎛️ **Node Sizing Toggle**: Switch between in-degree and out-degree sizing
+- ⚡ **Optimized Performance**: 
+  - Viewport culling (only renders visible nodes)
+  - Throttled hit testing (10fps for hover detection)
+  - Efficient coordinate transformation
+  - Handles 25,000+ nodes with smooth 60fps rendering
+
 ## Installation
+
+### From VSIX (Recommended)
+
+1. Download the `.vsix` file from releases
+2. Open VS Code
+3. Go to Extensions (`Ctrl+Shift+X` or `Cmd+Shift+X`)
+4. Click the `...` menu → "Install from VSIX..."
+5. Select the `.vsix` file
+6. Reload VS Code
 
 ### From Source
 
@@ -43,12 +68,13 @@ A VS Code extension that generates interactive, real-time architecture visualiza
    npm run compile
    ```
 
-4. Open in VS Code:
+4. Package the extension:
    ```bash
-   code .
+   npm install -g @vscode/vsce
+   vsce package
    ```
 
-5. Press `F5` to launch Extension Development Host and test the extension
+5. Install the generated `.vsix` file (see "From VSIX" above)
 
 ## Usage
 
@@ -67,11 +93,25 @@ A VS Code extension that generates interactive, real-time architecture visualiza
 
 ### Interacting with the Graph
 
+#### SVG Mode (Small Repos <1000 nodes)
 - **Click a node**: Opens the file in the editor
 - **Drag a node**: Repositions it in the graph
 - **Mouse wheel**: Zoom in/out
 - **Click and drag empty space**: Pan the graph
 - **Hover over a node**: See file details (path, dependencies, imported by count)
+- **Refresh button**: Manually refresh the graph (top-right corner)
+
+#### Canvas Mode (Large Repos ≥1000 nodes)
+- **Click a node**: Opens the file in the editor
+- **Mouse wheel**: Zoom in/out
+- **Click and drag empty space**: Pan the graph
+- **Hover over a node**: See file details (300ms delay, optimized for performance)
+- **Zoom controls**: Use +/- buttons or keyboard shortcuts (`+`/`-`/`0`)
+- **Search bar**: Type filename or path to find and highlight nodes
+- **Pan-to-node**: Clicking a search result automatically centers on that node
+- **Nodes Traveled**: View history of opened files in the slideout panel
+- **Compass**: Shows direction to graph center (top corner)
+- **Node sizing toggle**: Switch between in-degree and out-degree sizing
 - **Refresh button**: Manually refresh the graph (top-right corner)
 
 ### Auto-Refresh
@@ -82,6 +122,26 @@ The graph automatically updates when you:
 - Delete a JS/TS file
 
 You'll see a "File Modified: Refreshing..." notification when the graph updates.
+
+## Rendering Modes
+
+### SVG Mode (Small Repos)
+- **Activation**: Automatically used for repos with <1000 nodes
+- **Technology**: D3.js with SVG/DOM rendering
+- **Features**: Full interactivity including node dragging, CSS transitions, inspect element
+- **Performance**: Optimized for 100-500 files, smooth 60fps
+
+### Canvas Mode (Large Repos)
+- **Activation**: Automatically switches for repos with ≥1000 nodes
+- **Technology**: D3.js force simulation + HTML5 Canvas rendering
+- **Features**: 
+  - Zoom, pan, search, hover tooltips, click to open
+  - Nodes traveled tracking, compass navigation
+  - Optimized for massive codebases
+- **Performance**: Handles 25,000+ nodes smoothly with viewport culling and optimized hit testing
+- **Trade-offs**: No node dragging (nodes are positioned by force simulation), no CSS styling
+
+See [CanvasExplanation.md](CanvasExplanation.md) for technical details on how Canvas mode works.
 
 ## Configuration
 
@@ -107,6 +167,9 @@ Extension Host (Node.js/TypeScript)
 Workspace Scanner → Import Parser → Graph Builder
     ↓                                    ↓
 File Watcher ← → WebView Panel ← → D3.js Visualization
+                                      ↓
+                            SVG Mode (<1000 nodes)
+                            Canvas Mode (≥1000 nodes)
 ```
 
 ### Components
@@ -116,8 +179,10 @@ File Watcher ← → WebView Panel ← → D3.js Visualization
 3. **Path Resolver**: Resolves relative imports to absolute paths, handles extensions and index files
 4. **Graph Builder**: Constructs dependency graph with nodes (files) and edges (imports)
 5. **File Watcher**: Monitors file changes and triggers updates (with 500ms debounce)
-6. **WebView Panel**: Manages the visualization panel and messaging
-7. **D3.js Visualization**: Renders interactive force-directed graph
+6. **WebView Panel**: Manages the visualization panel and messaging, routes to SVG or Canvas mode
+7. **D3.js Visualization**: 
+   - SVG mode: DOM-based rendering with full interactivity
+   - Canvas mode: Pixel-based rendering with optimized hit testing
 
 ### Message Protocol
 
@@ -159,10 +224,19 @@ File Watcher ← → WebView Panel ← → D3.js Visualization
 
 ## Performance
 
+### Small Repos (<1000 nodes)
 - **Scanning**: <2 seconds for 100-500 files
 - **Parsing**: <500ms for typical projects
-- **Rendering**: Smooth 60fps interactions
+- **Rendering**: Smooth 60fps interactions (SVG mode)
 - **Updates**: <1 second after file changes (with debounce)
+
+### Large Repos (≥1000 nodes)
+- **Scanning**: <5 seconds for 1000-5000 files
+- **Parsing**: <2 seconds for large projects
+- **Rendering**: Smooth 60fps rendering (Canvas mode)
+- **Hit Testing**: Throttled to 10fps (100ms intervals) for optimal performance
+- **Viewport Culling**: Only checks visible nodes (reduces 25k checks to ~100-1000)
+- **Updates**: <2 seconds after file changes (with debounce)
 
 ## Troubleshooting
 
@@ -181,7 +255,14 @@ File Watcher ← → WebView Panel ← → D3.js Visualization
 ### Performance Issues
 
 1. Increase exclude patterns to filter out large directories
-2. For very large projects (>1000 files), consider filtering by path
+2. For very large projects, Canvas mode activates automatically (≥1000 nodes)
+3. If Canvas mode isn't activating, check the node count in the output panel
+
+### Canvas Mode Issues
+
+1. **Tooltip not appearing**: Hover for 300ms to see tooltip (performance optimization)
+2. **Search not working**: Make sure you're typing in the search bar (not just clicking)
+3. **Pan-to-node not centering**: Try clearing search and searching again
 
 ## Development
 
@@ -198,9 +279,12 @@ architecture-visualizer/
 │   ├── watcher/              # File watching
 │   └── utils/                # Utilities
 ├── media/
-│   ├── graph.html            # Webview HTML
-│   ├── graph.js              # D3.js visualization
-│   └── styles.css            # Styles
+│   ├── graph.html            # SVG mode HTML
+│   ├── graph.js              # SVG mode visualization
+│   ├── styles.css            # SVG mode styles
+│   ├── canvasGraph.html      # Canvas mode HTML
+│   ├── canvasGraph.js        # Canvas mode visualization
+│   └── canvasStyles.css      # Canvas mode styles
 └── package.json              # Extension manifest
 ```
 
@@ -212,6 +296,9 @@ npm run compile
 
 # Watch mode (auto-compile on changes)
 npm run watch
+
+# Package extension
+vsce package
 ```
 
 ### Testing
@@ -220,6 +307,26 @@ npm run watch
 2. Open a workspace with JS/TS files
 3. Run "Show Architecture Visualization" command
 4. Test interactions and file modifications
+5. Test with large repos (≥1000 nodes) to verify Canvas mode activation
+
+## Extension Icon
+
+To add or update the extension icon:
+
+1. Create a 128x128 PNG image (recommended size for VS Code Marketplace)
+2. Save it in the project root (e.g., `icon.png`)
+3. Add to `package.json`:
+   ```json
+   {
+     "icon": "icon.png"
+   }
+   ```
+4. Rebuild and repackage the extension
+
+The icon appears in:
+- VS Code Extensions marketplace
+- Extension details view
+- Extension list
 
 ## Contributing
 
@@ -238,4 +345,3 @@ MIT License - see LICENSE file for details
 ---
 
 **Made with ❤️ for developers who want to visualize their code architecture**
-
