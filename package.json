@@ -3,6 +3,12 @@
   "displayName": "Architecture Visualizer",
   "description": "Visualize file-level dependencies in JavaScript/TypeScript codebases",
   "version": "0.0.1",
+  "publisher": "VictorGoic0",
+  "icon": "icon.png",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/VictorGoic0/Architecture-Visualizer-Extension.git"
+  },
   "engines": {
     "vscode": "^1.74.0"
   },

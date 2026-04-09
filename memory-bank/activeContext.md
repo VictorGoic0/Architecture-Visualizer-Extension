@@ -1,10 +1,10 @@
 # Active Context: Architecture Visualizer
 
 ## Current Status
-**Phase**: MVP COMPLETE + Demo Enhancements In Progress
+**Phase**: MVP COMPLETE + Canvas Mode COMPLETE + Navigation Features COMPLETE
 
 ## Current Work Focus
-Working on demo enhancements from tasks-2.md:
+All features complete! Project is production-ready:
 - ✅ Task 1: Node Sizing Toggle - COMPLETE
   - Toggle switches between inDegree (imported by) and outDegree (dependencies) sizing
   - Default: OFF (sizes by inDegree)
@@ -29,7 +29,23 @@ Working on demo enhancements from tasks-2.md:
   - Keyboard shortcuts (+/-/0)
   - Creates new transforms to prevent mutation issues
 
-## Recent Changes
+## Recent Changes (Phase 4 & 5: Advanced Features)
+- ✅ **Node Search with Pan-to-Node** - Search by filename/path, highlights matching and connected nodes, pans to exact match
+  - Prioritizes exact matches over contains matches
+  - Hides edges not connected to search matches
+  - Pan-to-node centers node without changing zoom
+- ✅ **Compass Feature** - Visual orientation indicator pointing to graph center
+  - Points to same location as reset button
+  - Updates only when zoom/pan stops (debounced)
+  - Hides when at/near center
+- ✅ **Nodes Traveled Tracking** - Tracks clicked nodes in unique stack (latest on top)
+  - Counter display: "Nodes traveled: X"
+  - Slideout panel showing history with time ago
+  - Click node in list to pan to it
+  - ESC key to close slideout
+- ✅ **UI Improvements** - Fixed width controls container for uniform boxes
+
+## Recent Changes (Previous)
 - ✅ Extension scaffolded (package.json, tsconfig.json, folder structure)
 - ✅ Workspace scanner implemented (FileNode interface, scanWorkspace function)
 - ✅ Import parser implemented (ES6, CommonJS, dynamic imports)
@@ -53,6 +69,14 @@ Working on demo enhancements from tasks-2.md:
 - ✅ **Search/Highlight** - Real-time search with connected node/edge highlighting
 - ✅ **Polish Tooltip** - Shows actual import lists with truncation
 - ✅ **Zoom Level Indicator** - Zoom controls with keyboard shortcuts
+- ✅ **Canvas Mode for Large Repos** - Automatic Canvas rendering for repos >=1000 nodes
+  - Separate implementation (canvasGraph.html, canvasGraph.js, canvasStyles.css)
+  - Automatic detection and switching
+  - Full zoom/pan functionality
+  - Tooltips with hover highlighting (blue, 1.8x larger)
+  - Click to open files
+  - Node sizing toggle (inDegree/outDegree)
+  - Performance optimizations: viewport culling, 10fps hit testing, cached transforms
 - Node.js v22.20.0 confirmed and working
 
 ## Next Steps (Optional)
